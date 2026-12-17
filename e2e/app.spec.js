@@ -15,6 +15,23 @@ import {
 
 test.describe.configure({ mode: 'serial' });
 
+// When a test fails, print what was on screen and the browser's errors, so
+// the CI log shows why without downloading the report.
+test.beforeEach(async ({ page }, testInfo) => {
+  const logs = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error' || m.type() === 'warning') logs.push(`${m.type()}: ${m.text()}`);
+  });
+  page.__logs = logs;
+});
+test.afterEach(async ({ page }, testInfo) => {
+  if (testInfo.status === testInfo.expectedStatus) return;
+  console.log('--- screen when it failed ---');
+  console.log(await page.locator('body').ariaSnapshot().catch((e) => String(e)));
+  console.log('--- browser errors ---');
+  console.log((page.__logs ?? []).slice(-20).join('\n') || '(none)');
+});
+
 const app = adminApp('spec');
 const db = getFirestore(app);
 const auth = getAuth(app);
