@@ -22,6 +22,8 @@ void main() {
       expect(user.remindersOn, isTrue);
       expect(user.pendingCount, 0);
       expect(user.fullName, 'Student One');
+      expect(user.counterEventId, isNull);
+      expect(user.toMap().containsKey('counterEventId'), isFalse);
       expect(user.email, 'student@stud.ur.ac.rw');
     });
 

@@ -33,6 +33,7 @@ erDiagram
         string role "student | admin"
         bool remindersOn
         int pendingCount "0 to 5"
+        string counterEventId "optional"
         timestamp createdAt
         timestamp updatedAt
     }
@@ -93,6 +94,7 @@ All times are stored as Firestore timestamps (UTC) and shown in Kigali time (UTC
 | `role` | string | `student` on create; only changed in the console to `admin` |
 | `remindersOn` | bool | `true` on create |
 | `pendingCount` | int | 0 to 5; +1 when the user submits, −1 when that event leaves Pending (same batch write) |
+| `counterEventId` | string (absent at first) | id of the event whose change last moved `pendingCount`; the rules use it to check the counter and the event change together |
 | `createdAt`, `updatedAt` | timestamp | server time |
 
 ### `events/{id}`
