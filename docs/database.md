@@ -168,7 +168,7 @@ Each screen's query and the index it needs. Composite indexes are in [`firestore
 - [`seed/campuses.json`](../seed/campuses.json): Nyarugenge, Gikondo, Remera, Huye, Rukara, Busogo, Nyagatare.
 - [`seed/config.json`](../seed/config.json): an empty demo allow-list; the demo email is added in the console, never committed.
 
-A seed script that loads these into the Firestore emulator and the real project comes in Step 4.
+[`rules-tests/seed.js`](../rules-tests/seed.js) loads these files: `npm run seed:emulator` for the emulator, or `npm run seed -- <project-id>` for the real project (Step 7). Running it twice is safe. Its test is `rules-tests/seed.test.js`.
 
 ## 7. How this maps to code
 
@@ -181,4 +181,14 @@ A seed script that loads these into the Firestore emulator and the real project 
 | `savedEvents` | `SavedEvent` |
 | email rule | `isUrEmail`, `isAllowedEmail` (`email_rule.dart`) |
 
-The classes use plain Dart `DateTime`. Converting to and from Firestore timestamps happens in the data layer in Step 4, so these classes and their tests need no Firebase package.
+The classes use plain Dart `DateTime`, so they and their tests need no Firebase package. The data layer converts dates to and from Firestore timestamps (`lib/data/firestore_convert.dart`).
+
+| Repository (`lib/data/repositories/`) | Reads and writes |
+|---|---|
+| `AuthRepository` | Firebase Auth: sign up (UR email + 8-character password), sign in, verification, reset, sign out |
+| `UserRepository` | `users/{uid}` |
+| `EventRepository` | `events`, plus the author's `pendingCount` in the same batch |
+| `SavedRepository` | `users/{uid}/savedEvents` |
+| `CatalogRepository` | `categories`, `campuses` |
+
+Every repository turns Firebase errors into a `DataFailure` with a plain-English message (`lib/data/data_failure.dart`).
