@@ -1,0 +1,264 @@
+rules_version = '2';
+
+// Isango security rules: the server side of the permission matrix in
+// docs/requirements.md and docs/api.md. The app hides what a role can't do,
+// but these rules are what actually decide. Tests: rules-tests/.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function tokenEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    // Q1: UR addresses (@ur.ac.rw or any *.ur.ac.rw), or the demo
+    // allow-list in config/access, which only the console can edit.
+    function emailAllowed() {
+      return signedIn()
+        && request.auth.token.email is string
+        && (tokenEmail().matches('^[^@\\s]+@([a-z0-9-]+[.])*ur[.]ac[.]rw$')
+            || (exists(/databases/$(database)/documents/config/access)
+                && tokenEmail() in get(/databases/$(database)/documents/config/access).data.allowedEmails));
+    }
+
+    // A "student" in the matrix: allowed email AND verified.
+    function isMember() {
+      return emailAllowed() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isMember()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function isString(value, min, max) {
+      return value is string && value.size() >= min && value.size() <= max;
+    }
+
+    function changedOnly(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    // ---------- users/{userId} ----------
+
+    match /users/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+
+      // Created by the app right after sign-up (before the email is verified).
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && emailAllowed()
+        && request.resource.data.keys().hasOnly(['fullName', 'email', 'role',
+             'remindersOn', 'pendingCount', 'counterEventId', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['fullName', 'email', 'role',
+             'remindersOn', 'pendingCount', 'createdAt', 'updatedAt'])
+        && isString(request.resource.data.fullName, 2, 80)
+        && request.resource.data.email == tokenEmail()
+        && request.resource.data.role == 'student'
+        && request.resource.data.remindersOn == true
+        && request.resource.data.pendingCount == 0
+        && request.resource.data.get('counterEventId', null) == null
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      // Own profile: name and reminder setting only (P1, P2).
+      allow update: if signedIn()
+        && request.auth.uid == userId
+        && changedOnly(['fullName', 'remindersOn', 'updatedAt'])
+        && isString(request.resource.data.fullName, 2, 80)
+        && request.resource.data.remindersOn is bool
+        && request.resource.data.updatedAt == request.time;
+
+      // pendingCount moves by exactly 1, in the same batch as the event
+      // whose id is written to counterEventId (U4).
+      allow update: if signedIn()
+        && changedOnly(['pendingCount', 'counterEventId', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && (counterUp(userId) || counterDown(userId));
+
+      allow delete: if false;
+    }
+
+    // +1: the user creates a Pending event in this same write.
+    function counterUp(userId) {
+      let eventId = request.resource.data.counterEventId;
+      return request.auth.uid == userId
+        && request.resource.data.pendingCount == resource.data.pendingCount + 1
+        && request.resource.data.pendingCount <= 5
+        && eventId is string
+        && !exists(/databases/$(database)/documents/events/$(eventId))
+        && existsAfter(/databases/$(database)/documents/events/$(eventId))
+        && getAfter(/databases/$(database)/documents/events/$(eventId)).data.submittedBy == userId;
+    }
+
+    // -1: one of the user's events leaves Pending in this same write
+    // (withdrawn by the user, or approved/rejected by an admin).
+    function counterDown(userId) {
+      let eventId = request.resource.data.counterEventId;
+      return request.resource.data.pendingCount == resource.data.pendingCount - 1
+        && request.resource.data.pendingCount >= 0
+        && eventId is string
+        && exists(/databases/$(database)/documents/events/$(eventId))
+        && get(/databases/$(database)/documents/events/$(eventId)).data.submittedBy == userId
+        && get(/databases/$(database)/documents/events/$(eventId)).data.status == 'pending'
+        && getAfter(/databases/$(database)/documents/events/$(eventId)).data.status != 'pending'
+        && (request.auth.uid == userId || isAdmin());
+    }
+
+    // ---------- events/{eventId} ----------
+
+    function validEventFields(data) {
+      return isString(data.title, 5, 100)
+        && data.titleWords is list && data.titleWords.size() <= 20
+        && isString(data.description, 20, 2000)
+        && isString(data.venue, 2, 120)
+        && isString(data.organizerName, 2, 80)
+        && data.startAt is timestamp && data.endAt is timestamp
+        && data.endAt > data.startAt
+        && data.startAt > request.time
+        && (data.registrationUrl == null
+            || (isString(data.registrationUrl, 9, 300)
+                && data.registrationUrl.matches('^https://[^\\s]+$')))
+        && exists(/databases/$(database)/documents/categories/$(data.categoryId))
+        && get(/databases/$(database)/documents/categories/$(data.categoryId)).data.active == true
+        && exists(/databases/$(database)/documents/campuses/$(data.campusId))
+        && get(/databases/$(database)/documents/campuses/$(data.campusId)).data.active == true;
+    }
+
+    // The author's counter changes by `step` in this same write (U4).
+    function authorCounterMoves(eventId, authorId, step) {
+      return getAfter(/databases/$(database)/documents/users/$(authorId)).data.pendingCount
+          == get(/databases/$(database)/documents/users/$(authorId)).data.pendingCount + step
+        && getAfter(/databases/$(database)/documents/users/$(authorId)).data.counterEventId == eventId;
+    }
+
+    match /events/{eventId} {
+      // Approved events are public; others only to their author and admins.
+      allow read: if resource.data.status == 'approved'
+        || (signedIn() && resource.data.submittedBy == request.auth.uid)
+        || isAdmin();
+
+      // U1: a verified member submits; always Pending.
+      allow create: if isMember()
+        && request.resource.data.keys().hasOnly(['title', 'titleWords', 'description',
+             'categoryId', 'campusId', 'venue', 'startAt', 'endAt', 'organizerName',
+             'registrationUrl', 'status', 'submittedBy', 'submitterName', 'reviewedBy',
+             'reviewedAt', 'rejectionReason', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['title', 'titleWords', 'description',
+             'categoryId', 'campusId', 'venue', 'startAt', 'endAt', 'organizerName',
+             'registrationUrl', 'status', 'submittedBy', 'submitterName', 'reviewedBy',
+             'reviewedAt', 'rejectionReason', 'createdAt', 'updatedAt'])
+        && validEventFields(request.resource.data)
+        && request.resource.data.status == 'pending'
+        && request.resource.data.submittedBy == request.auth.uid
+        && request.resource.data.submitterName
+             == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.fullName
+        && request.resource.data.reviewedBy == null
+        && request.resource.data.reviewedAt == null
+        && request.resource.data.rejectionReason == null
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && authorCounterMoves(eventId, request.auth.uid, 1);
+
+      // U3: the author edits while Pending.
+      allow update: if isMember()
+        && resource.data.submittedBy == request.auth.uid
+        && resource.data.status == 'pending'
+        && request.resource.data.status == 'pending'
+        && changedOnly(['title', 'titleWords', 'description', 'categoryId', 'campusId',
+             'venue', 'startAt', 'endAt', 'organizerName', 'registrationUrl', 'updatedAt'])
+        && validEventFields(request.resource.data)
+        && request.resource.data.updatedAt == request.time;
+
+      // U3: the author withdraws while Pending.
+      allow update: if isMember()
+        && resource.data.submittedBy == request.auth.uid
+        && resource.data.status == 'pending'
+        && request.resource.data.status == 'withdrawn'
+        && changedOnly(['status', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && authorCounterMoves(eventId, resource.data.submittedBy, -1);
+
+      // R2: approve. R3: reject with a reason.
+      allow update: if isAdmin()
+        && resource.data.status == 'pending'
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.reviewedAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && authorCounterMoves(eventId, resource.data.submittedBy, -1)
+        && ((request.resource.data.status == 'approved'
+              && changedOnly(['status', 'reviewedBy', 'reviewedAt', 'updatedAt']))
+            || (request.resource.data.status == 'rejected'
+              && changedOnly(['status', 'reviewedBy', 'reviewedAt', 'rejectionReason', 'updatedAt'])
+              && isString(request.resource.data.rejectionReason, 10, 300)));
+
+      // R4: unpublish an approved event.
+      allow update: if isAdmin()
+        && resource.data.status == 'approved'
+        && request.resource.data.status == 'unpublished'
+        && changedOnly(['status', 'reviewedBy', 'reviewedAt', 'updatedAt'])
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.reviewedAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      // Rule 5: nothing is deleted from the app.
+      allow delete: if false;
+    }
+
+    // ---------- users/{userId}/savedEvents/{eventId} ----------
+
+    match /users/{userId}/savedEvents/{eventId} {
+      allow read, delete: if signedIn() && request.auth.uid == userId;
+
+      // S1: save an approved event, copying its title and start time.
+      allow create: if isMember()
+        && request.auth.uid == userId
+        && exists(/databases/$(database)/documents/events/$(eventId))
+        && get(/databases/$(database)/documents/events/$(eventId)).data.status == 'approved'
+        && request.resource.data.keys().hasOnly(['eventTitle', 'eventStartAt', 'savedAt'])
+        && request.resource.data.keys().hasAll(['eventTitle', 'eventStartAt', 'savedAt'])
+        && request.resource.data.eventTitle == get(/databases/$(database)/documents/events/$(eventId)).data.title
+        && request.resource.data.eventStartAt == get(/databases/$(database)/documents/events/$(eventId)).data.startAt
+        && request.resource.data.savedAt == request.time;
+
+      allow update: if false;
+    }
+
+    // ---------- categories, campuses (R5) ----------
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['name', 'iconKey', 'active', 'sortOrder'])
+        && request.resource.data.keys().hasAll(['name', 'iconKey', 'active', 'sortOrder'])
+        && isString(request.resource.data.name, 2, 40)
+        && isString(request.resource.data.iconKey, 2, 40)
+        && request.resource.data.active is bool
+        && request.resource.data.sortOrder is int;
+      allow delete: if false;
+    }
+
+    match /campuses/{campusId} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['name', 'active', 'sortOrder'])
+        && request.resource.data.keys().hasAll(['name', 'active', 'sortOrder'])
+        && isString(request.resource.data.name, 2, 40)
+        && request.resource.data.active is bool
+        && request.resource.data.sortOrder is int;
+      allow delete: if false;
+    }
+
+    // ---------- config (console only) ----------
+
+    match /config/{docId} {
+      allow read, write: if false;
+    }
+  }
+}

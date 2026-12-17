@@ -7,14 +7,15 @@ Isango is a Flutter app (Android and web) where the University of Rwanda communi
 Work in progress, rebuilt in 7 steps: Requirements, Database design, API (security rules) design, Backend, Frontend, Testing, Deployment.
 
 - Done: theme, navigation shell, and the Sign In, Sign Up and Verify Email screens (UI only, no backend yet).
-- Requirements: [docs/requirements.md](docs/requirements.md).
+- Requirements: [docs/requirements.md](docs/requirements.md). Database: [docs/database.md](docs/database.md). API and security rules: [docs/api.md](docs/api.md).
 
 ## Getting started
 
 1. Install Flutter (stable, 3.50 or newer) and check it with `flutter doctor`.
 2. `flutter pub get`
 3. `flutter run` (Android device or emulator) or `flutter run -d chrome` (web).
-4. `flutter test` runs the widget tests.
+4. `flutter test` runs the Dart tests.
+5. Security rules tests: `cd rules-tests && npm ci && npm test` (Node 22+, Java 25+).
 
 ## Project structure
 
