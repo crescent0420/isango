@@ -147,7 +147,7 @@ class SettingsScreen extends StatelessWidget {
 }
 
 /// Asks for a new name. It owns its text controller, so the controller is
-/// disposed only after the dialog's closing animation has finished (U2).
+/// disposed only after the dialog's closing animation has finished (P1).
 class _NameDialog extends StatefulWidget {
   const _NameDialog({required this.initial});
 

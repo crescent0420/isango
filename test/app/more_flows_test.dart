@@ -51,6 +51,15 @@ void main() {
     });
   });
 
+  testWidgets('empty lists explain themselves (E5)', (tester) async {
+    await TestApp.start(tester, as: As.admin);
+    expect(find.text('No upcoming events'), findsOneWidget);
+    await openTab(tester, 'Saved');
+    expect(find.text('Nothing saved yet'), findsOneWidget);
+    await openTab(tester, 'Review');
+    expect(find.text('All caught up'), findsOneWidget);
+  });
+
   group('settings', () {
     testWidgets('a guest is offered sign-in', (tester) async {
       await TestApp.start(tester);
@@ -62,7 +71,7 @@ void main() {
       expect(find.text('Sign In'), findsWidgets);
     });
 
-    testWidgets('a student can change their name (U2)', (tester) async {
+    testWidgets('a student can change their name (P1)', (tester) async {
       final app = await TestApp.start(tester, as: As.student);
       await openTab(tester, 'Settings');
       await tester.tap(find.byTooltip('Change name'));

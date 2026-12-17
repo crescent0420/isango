@@ -1,0 +1,60 @@
+// Helpers for driving the Flutter web app from Playwright.
+//
+// Flutter draws the app on a canvas. With "semantics" switched on it also
+// builds an accessibility tree (buttons, tabs, text boxes), which is what
+// Playwright's getByRole() reads, the same way a screen reader does.
+import { readFileSync } from 'node:fs';
+import { expect } from '@playwright/test';
+
+/**
+ * Opens the app and switches on Flutter's accessibility tree.
+ *
+ * E2E_FIREBASE_JS_DIR is for machines that cannot reach www.gstatic.com
+ * (where the Firebase web SDK is downloaded from): it serves those files
+ * from a local folder instead. CI does not need it.
+ */
+export async function openApp(page) {
+  const localSdk = process.env.E2E_FIREBASE_JS_DIR;
+  if (localSdk) {
+    await page.route('https://www.gstatic.com/firebasejs/**', (route) =>
+      route.fulfill({
+        contentType: 'application/javascript',
+        body: readFileSync(`${localSdk}/${route.request().url().split('/').pop()}`),
+      }),
+    );
+    const version = JSON.parse(readFileSync(`${localSdk}/package.json`, 'utf8')).version;
+    await page.addInitScript((v) => { window.flutterfire_web_sdk_version = v; }, version);
+  }
+  page.on('pageerror', (e) => console.log('page error:', e.message));
+  await page.goto('/');
+  const placeholder = page.locator('flt-semantics-placeholder');
+  await placeholder.waitFor({ state: 'attached', timeout: 60_000 });
+  await placeholder.evaluate((el) => el.click());
+  await expect(page.getByRole('tab', { name: 'Home' })).toBeVisible();
+}
+
+/** The first button whose label contains [name]. */
+export const button = (page, name) =>
+  page.getByRole('button', { name, exact: false }).first();
+
+/** Clicks the text box number [index] on screen and types [text]. */
+export async function typeInto(page, index, text) {
+  const box = page.locator('flt-semantics input, flt-semantics textarea').nth(index);
+  await box.click();
+  await page.keyboard.type(text, { delay: 5 });
+}
+
+export async function openTab(page, name) {
+  await page.getByRole('tab', { name }).click();
+}
+
+/** Waits until [check] (an async function) returns a truthy value. */
+export async function eventually(check, timeout = 15_000) {
+  const until = Date.now() + timeout;
+  for (;;) {
+    const value = await check();
+    if (value) return value;
+    if (Date.now() > until) throw new Error('Timed out waiting for the database');
+    await new Promise((r) => setTimeout(r, 300));
+  }
+}
