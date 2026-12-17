@@ -52,7 +52,13 @@ class TestApp {
   final FakeCalendar calendar;
 
   /// Builds the app on a fake Firestore with the seed categories/campuses.
-  static Future<TestApp> start(WidgetTester tester, {As as = As.guest}) async {
+  /// [withProfile] false makes an account without a profile, like the demo
+  /// account created in the Firebase console.
+  static Future<TestApp> start(
+    WidgetTester tester, {
+    As as = As.guest,
+    bool withProfile = true,
+  }) async {
     final db = FakeFirebaseFirestore();
     for (final (id, name, order) in const [
       ('academic', 'Academic', 1),
@@ -87,7 +93,7 @@ class TestApp {
         isEmailVerified: as != As.unverified,
       ),
     );
-    if (signedIn) {
+    if (signedIn && withProfile) {
       await db.collection('users').doc('me').set({
         'fullName': 'Aline Uwase',
         'email': 'me@ur.ac.rw',
