@@ -4,6 +4,7 @@ import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { seed } from './seed.js';
 import { setRole } from './set-role.js';
+import { verifyEmail } from './verify-email.js';
 
 // Runs inside `firebase emulators:exec`, which sets FIRESTORE_EMULATOR_HOST,
 // so the Admin SDK talks to the emulator and never to a real project.
@@ -67,5 +68,24 @@ describe('set-role script', () => {
     await expect(setRole(auth, db, 'boss@ur.ac.rw', 'owner')).rejects.toThrow('Role must be');
     await auth.createUser({ email: 'new@ur.ac.rw' });
     await expect(setRole(auth, db, 'new@ur.ac.rw', 'admin')).rejects.toThrow('no profile');
+  });
+});
+
+describe('verify-email script', () => {
+  const auth = getAuth(app);
+
+  test('marks the email as verified, and a second run changes nothing', async () => {
+    const user = await auth.createUser({ email: 'stuck@ur.ac.rw' });
+    expect(user.emailVerified).toBe(false);
+
+    expect(await verifyEmail(auth, 'stuck@ur.ac.rw')).toBe(user.uid);
+    expect((await auth.getUser(user.uid)).emailVerified).toBe(true);
+
+    await verifyEmail(auth, 'stuck@ur.ac.rw');
+    expect((await auth.getUser(user.uid)).emailVerified).toBe(true);
+  });
+
+  test('fails for an address with no account', async () => {
+    await expect(verifyEmail(auth, 'nobody@ur.ac.rw')).rejects.toThrow();
   });
 });

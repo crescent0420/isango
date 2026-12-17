@@ -9,14 +9,19 @@ name: Deploy
 on:
   push:
     branches: [main]
-  # Run by hand from the Actions tab. The two inputs are one-off jobs:
-  # loading the starting data, and making an account an admin.
+  # Run by hand from the Actions tab. The inputs are one-off jobs:
+  # loading the starting data, confirming an email address, and making
+  # an account an admin.
   workflow_dispatch:
     inputs:
       seed:
         description: Load seed/ (categories, campuses, config) into the live database
         type: boolean
         default: false
+      verify_email:
+        description: Mark this account's email as verified (when the link never arrives)
+        type: string
+        default: ''
       admin_email:
         description: Make this account an admin (it must have signed up first)
         type: string
@@ -80,6 +85,13 @@ jobs:
         if: inputs.seed
         working-directory: rules-tests
         run: node seed.js isango-app-3d075
+
+      - name: Mark an email as verified
+        if: inputs.verify_email != ''
+        working-directory: rules-tests
+        env:
+          VERIFY_EMAIL: ${{ inputs.verify_email }}
+        run: node verify-email.js isango-app-3d075 "$VERIFY_EMAIL"
 
       - name: Make an admin
         if: inputs.admin_email != ''
