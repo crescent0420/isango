@@ -1,8 +1,9 @@
 name: Android release
 
 # Builds a signed Android APK and attaches it to a GitHub Release (Step 7).
-# Start it by pushing a version tag, for example:
-#   git tag v1.0.0 && git push origin v1.0.0
+# Start it either way:
+#   - on GitHub: Releases -> Draft a new release -> new tag v1.0.0 -> Publish
+#   - or from a terminal: git tag v1.0.0 && git push origin v1.0.0
 # The signing key lives only in GitHub secrets:
 #   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
 #   ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
@@ -65,10 +66,17 @@ jobs:
         if: always()
         run: rm -f android/key.properties "$RUNNER_TEMP/release.jks"
 
+      # If the release was made on GitHub's website, add the APK to it;
+      # otherwise (tag pushed from a terminal) create the release here.
       - name: Publish the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "isango-${GITHUB_REF_NAME#v}.apk" \
-            --title "Isango $GITHUB_REF_NAME" \
-            --notes "Android app for Isango. Download the APK on an Android phone and open it to install (allow installs from your browser when asked). The web version is at the Firebase Hosting address in the README."
+          apk="isango-${GITHUB_REF_NAME#v}.apk"
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$apk" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$apk" \
+              --title "Isango $GITHUB_REF_NAME" \
+              --notes "Android app for Isango. Download the APK on an Android phone and open it to install (allow installs from your browser when asked). Web version: https://isango-app-3d075.web.app"
+          fi
