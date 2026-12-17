@@ -2,7 +2,7 @@
 
 Isango is a mobile and web app where people at the University of Rwanda (UR) find campus events, save the ones they care about, and submit their own events for review.
 
-This document says **what** the app must do, before we design the database (Step 2) or write code. Everything marked **Proposed** is a suggestion that Crescent can change before this PR is merged.
+This document says **what** the app must do, before we design the database (Step 2) or write code.
 
 ## 1. Where the project starts from
 
