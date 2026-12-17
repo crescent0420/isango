@@ -5,6 +5,36 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isango_app/app.dart';
 import 'package:isango_app/services/app_services.dart';
+import 'package:isango_app/services/calendar.dart';
+import 'package:isango_app/services/reminders.dart';
+
+/// Records reminders instead of showing notifications.
+class FakeReminders implements Reminders {
+  List<PlannedReminder> scheduled = [];
+  int permissionRequests = 0;
+  bool allow = true;
+
+  @override
+  Future<bool> requestPermission() async {
+    permissionRequests++;
+    return allow;
+  }
+
+  @override
+  Future<void> replaceAll(List<PlannedReminder> planned) async =>
+      scheduled = List.of(planned);
+}
+
+/// Records calendar entries instead of opening a calendar app.
+class FakeCalendar implements CalendarService {
+  final added = <CalendarEntry>[];
+
+  @override
+  Future<bool> add(CalendarEntry entry) async {
+    added.add(entry);
+    return true;
+  }
+}
 
 /// "Now" in every app test: Thu 17 Dec 2026, 20:00 in Kigali.
 final testNow = DateTime.utc(2026, 12, 17, 18);
@@ -13,11 +43,13 @@ final testNow = DateTime.utc(2026, 12, 17, 18);
 enum As { guest, unverified, student, admin }
 
 class TestApp {
-  TestApp._(this.db, this.auth, this.services);
+  TestApp._(this.db, this.auth, this.services, this.reminders, this.calendar);
 
   final FakeFirebaseFirestore db;
   final MockFirebaseAuth auth;
   final AppServices services;
+  final FakeReminders reminders;
+  final FakeCalendar calendar;
 
   /// Builds the app on a fake Firestore with the seed categories/campuses.
   static Future<TestApp> start(WidgetTester tester, {As as = As.guest}) async {
@@ -67,10 +99,14 @@ class TestApp {
       });
     }
 
+    final reminders = FakeReminders();
+    final calendar = FakeCalendar();
     final services = AppServices(
       firebaseAuth: auth,
       firestore: db,
       clock: () => testNow,
+      reminders: reminders,
+      calendar: calendar,
     );
     // Phone-sized screen so the bottom navigation and lists look real.
     tester.view.physicalSize = const Size(1080, 2340);
@@ -79,7 +115,7 @@ class TestApp {
 
     await tester.pumpWidget(IsangoApp(services: services));
     await tester.pumpAndSettle();
-    return TestApp._(db, auth, services);
+    return TestApp._(db, auth, services, reminders, calendar);
   }
 
   /// Adds an event directly to the database (as if submitted earlier).

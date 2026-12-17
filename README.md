@@ -7,7 +7,9 @@ Isango is a Flutter app (Android and web) where the University of Rwanda communi
 Work in progress, rebuilt in 7 steps: Requirements, Database design, API (security rules) design, Backend, Frontend, Testing, Deployment.
 
 - Done (Steps 1-5): requirements, Firestore data model and security rules, the Firebase data layer, and every screen: guest browsing with search and filters, event details, sign up / verify / sign in, saving events, submitting and editing events, the admin review queue and settings.
-- Next: reminder notifications (requirement S2), Step 6 (more testing) and Step 7 (real Firebase project, web hosting and Android APK). Until Step 7 the app runs against the Firebase emulators on your computer.
+- Also done: reminders 1 hour before saved events (Android and iPhone) and "Add to calendar" (phone calendar app, Google Calendar on the web).
+- Next: Step 6 (more testing) and Step 7 (real Firebase project, web hosting and Android APK). Until Step 7 the app runs against the Firebase emulators on your computer.
+- Platforms: Android and web; the iPhone app is built in CI (not signed or published).
 - Docs: [requirements](docs/requirements.md), [database](docs/database.md), [API and security rules](docs/api.md), [screens and app structure](docs/frontend.md).
 
 ## Getting started

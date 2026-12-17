@@ -59,7 +59,13 @@ No state-management package was added: Flutter's own `InheritedNotifier`, `Strea
 
 Until the real Firebase project exists (Step 7), `lib/services/firebase_setup.dart` connects to the local emulators with the project id `demo-isango`. A `demo-` project can only reach emulators, so nothing in this file is secret. See the README for the three commands to run it.
 
-## 6. Not in this step
+## 6. Reminders and calendar (S2, S3)
 
-- **Reminder notifications (S2):** the Settings switch is saved, but the notifications come in a follow-up PR (they need the `flutter_local_notifications` package and Android setup).
+- **Reminders** (`lib/services/reminders.dart`, `reminder_sync.dart`): `planReminders` works out which reminders to set: 1 hour before each upcoming saved event, the soonest 50, nothing when the Settings switch is off. `ReminderSync` watches the saved list and the switch and replaces all reminders whenever either changes; signing out clears them. `LocalReminders` shows them with the `flutter_local_notifications` package, scheduled by the phone itself, so no server is needed (free Spark plan). It uses Android's "inexact" mode, which needs no special alarm permission but may arrive a few minutes late. Permission is asked after the first save, or when the switch is turned on.
+- **Add to calendar** (`lib/services/calendar.dart`): on phones the `add_2_calendar` package opens the phone's calendar app with the event filled in (no calendar permission on Android; iPhone asks once). On the web it opens a Google Calendar link.
+- **Platform setup:** Android needs desugaring (in `android/app/build.gradle.kts`), the reminder receivers and a calendar "query" in `AndroidManifest.xml`. iPhone needs the notification delegate in `AppDelegate.swift`, calendar text in `Info.plist`, and iOS 15 or newer (Firebase).
+- **Builds:** CI builds the Android APK on every PR. A separate "iPhone build" workflow builds for iPhone on a Mac when iPhone files or packages change (or by hand).
+
+## 7. Not in this step
+
 - **Managing categories in the app (R5):** admins can add or rename categories in the Firebase console for now.

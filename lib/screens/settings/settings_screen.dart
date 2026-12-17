@@ -62,19 +62,12 @@ class SettingsScreen extends StatelessWidget {
               child: SwitchListTile(
                 key: const Key('remindersSwitch'),
                 title: const Text('Event reminders'),
-                // The notifications themselves (S2) come in the next PR.
                 subtitle: const Text(
-                  '1 hour before saved events, on Android. '
-                  'Coming in the next update.',
+                  'A notification 1 hour before events you saved '
+                  '(Android and iPhone app).',
                 ),
                 value: profile.remindersOn,
-                onChanged: (on) => _run(
-                  context,
-                  () => context.services.users.updateProfile(
-                    profile.uid,
-                    remindersOn: on,
-                  ),
-                ),
+                onChanged: (on) => _setReminders(context, profile.uid, on),
               ),
             ),
           ],
@@ -114,6 +107,28 @@ class SettingsScreen extends StatelessWidget {
       await action();
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(MessageView.messageOf(e))));
+    }
+  }
+
+  /// Saves the switch; turning it on also asks for notification
+  /// permission, and explains if the phone blocks it.
+  Future<void> _setReminders(BuildContext context, String uid, bool on) async {
+    final services = context.services;
+    final messenger = ScaffoldMessenger.of(context);
+    await _run(
+      context,
+      () => services.users.updateProfile(uid, remindersOn: on),
+    );
+    if (!on) return;
+    if (!await services.reminders.requestPermission()) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Notifications are blocked for Isango. Allow them in your '
+            'phone settings to get reminders.',
+          ),
+        ),
+      );
     }
   }
 

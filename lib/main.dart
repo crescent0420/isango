@@ -1,9 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'app.dart';
 import 'services/app_services.dart';
+import 'services/reminders.dart';
 import 'services/firebase_setup.dart';
 
 Future<void> main() async {
@@ -14,6 +16,8 @@ Future<void> main() async {
       services: AppServices(
         firebaseAuth: FirebaseAuth.instance,
         firestore: FirebaseFirestore.instance,
+        // Reminders are phone notifications; the web has none (S2).
+        reminders: kIsWeb ? NoReminders() : LocalReminders(),
       ),
     ),
   );

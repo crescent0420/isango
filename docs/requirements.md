@@ -43,7 +43,8 @@ Each feature has an ID so tests and PRs can refer to it.
 
 ### Saving and reminders (S)
 - **S1 Save / unsave** an event. The Saved tab lists saved events, upcoming first, then past.
-- **S2 Reminder:** when an event is saved, the phone shows a local notification 1 hour before it starts (Android). The web version shows saved events but no notification.
+- **S2 Reminder:** when an event is saved, the phone shows a local notification 1 hour before it starts (Android and iPhone app). The web version shows saved events but no notification. Turning reminders off in Settings, unsaving, or signing out removes them.
+- **S3 Add to calendar (added by Crescent, 2026-12-17):** every published event has an "Add to calendar" button, also for guests. On Android and iPhone it opens the phone's own calendar app with the title, time, place and description filled in; the user saves it there. On the web it opens Google Calendar the same way. The app never reads the user's calendar.
 
 ### Submitting events (U)
 - **U1 Submit form:** title, category, campus, venue, start, end, description, organizer name, optional registration link. All fields are validated (end after start, start in the future, link must be https).
@@ -71,7 +72,7 @@ Each feature has an ID so tests and PRs can refer to it.
 
 ## 5. Non-functional requirements
 
-- **Platforms:** Android and web (Flutter). iOS builds are not tested because that needs a Mac.
+- **Platforms:** Android and web (Flutter). **iPhone (decided by Crescent, 2026-12-17):** the same code supports iPhone and CI checks that it builds on a Mac; installing on a real iPhone or publishing to the App Store needs an Apple developer account and is not part of this version.
 - **Cost:** must stay on Firebase's free **Spark** plan. Because of that:
   - **No Cloud Functions** (they need the paid Blaze plan). All rules live in Firestore security rules.
   - **No image upload** (Cloud Storage now needs the Blaze plan). Each event shows an illustration for its category instead of a poster.
@@ -83,7 +84,7 @@ Each feature has an ID so tests and PRs can refer to it.
 
 ## 6. Out of scope for this version
 
-Image uploads, push notifications from the server, comments or likes, ticket sales or payments, calendar export, chat, iOS release, other languages.
+Image uploads, push notifications from the server, comments or likes, ticket sales or payments, chat, an iPhone App Store release, other languages. (Calendar export moved into scope as S3.)
 
 ## 7. Decisions (Crescent, 2026-12-17)
 

@@ -9,6 +9,9 @@ import '../data/repositories/catalog_repository.dart';
 import '../data/repositories/event_repository.dart';
 import '../data/repositories/saved_repository.dart';
 import '../data/repositories/user_repository.dart';
+import 'calendar.dart';
+import 'reminder_sync.dart';
+import 'reminders.dart';
 import 'session.dart';
 
 /// Everything the screens need from Firebase, created once in `main.dart`.
@@ -18,13 +21,23 @@ class AppServices {
     required FirebaseAuth firebaseAuth,
     required FirebaseFirestore firestore,
     DateTime Function()? clock,
+    Reminders? reminders,
+    CalendarService? calendar,
   }) : now = clock ?? DateTime.now,
+       reminders = reminders ?? NoReminders(),
+       calendar = calendar ?? DeviceCalendar(),
        users = UserRepository(firestore),
        events = EventRepository(firestore, clock: clock),
        saved = SavedRepository(firestore),
        catalogRepository = CatalogRepository(firestore) {
     auth = AuthRepository(firebaseAuth, users);
     session = Session(firebaseAuth, users);
+    reminderSync = ReminderSync(
+      session: session,
+      saved: saved,
+      reminders: this.reminders,
+      now: now,
+    );
   }
 
   final DateTime Function() now;
@@ -34,6 +47,13 @@ class AppServices {
   final CatalogRepository catalogRepository;
   late final AuthRepository auth;
   late final Session session;
+
+  /// Phone reminders 1 hour before saved events (S2).
+  final Reminders reminders;
+  late final ReminderSync reminderSync;
+
+  /// "Add to calendar" (phone calendar app, or Google Calendar on the web).
+  final CalendarService calendar;
 
   Future<Catalog>? _catalog;
 
