@@ -6,7 +6,7 @@ This document says **what** the app must do, before we design the database (Step
 
 ## 1. Where the project starts from
 
-- The repo began as a fork of the course starter `iPelino/isango_app` (week 11). The starter gave the theme, routes, bottom navigation and four empty screens.
+- The project began as a fork of the course starter `iPelino/isango_app` (week 11). The starter gave the theme, routes, bottom navigation and four empty screens.
 - Crescent added the Sign In, Sign Up and Verify Email screens and 5 widget tests (May 2026).
 - There is no backend yet. Sign in accepts anything after a 0.6 second wait. There are no events.
 - **Decided (Crescent, 2026-12-17):** the backend is **Firebase**.
@@ -16,10 +16,10 @@ This document says **what** the app must do, before we design the database (Step
 | Role | Who | What they can do |
 |---|---|---|
 | Guest | Anyone who opens the app, not signed in | Browse and search **published** events, open event details |
-| Student | Signed in **and** email verified | Everything a guest can do, plus save events, set reminders, submit events, see the status of their own submissions, edit their profile |
+| Student | Signed in with a **verified UR email** (or the allow-listed demo account) | Everything a guest can do, plus save events, set reminders, submit events, see the status of their own submissions, edit their profile |
 | Admin | A student whose role is set to `admin` by hand in the Firebase console | Everything a student can do, plus approve or reject submitted events, unpublish or edit any event, manage categories |
 
-- **Proposed:** guests can browse. This lets a recruiter try the app without an account, and it fixes the current bug where Back on the login screen opens Home anyway.
+- Guests can browse. This lets a recruiter try the app without an account, and it fixes the current bug where Back on the login screen opens Home anyway.
 - Nobody can make themselves an admin from the app. The role lives in the database and only an admin (or the console) can change it.
 
 ## 3. Features (what the app must do)
@@ -32,7 +32,7 @@ Each feature has an ID so tests and PRs can refer to it.
 - **A3 Sign in** with email and password. Wrong details show one general message (we don't say which field was wrong).
 - **A4 Forgot password** sends Firebase's reset email.
 - **A5 Stay signed in** after closing the app. **A6 Sign out** from Settings.
-- **A7 Email rule (Proposed):** sign-up is open to any email, but only verified users can save or submit. See open question Q1.
+- **A7 Email rule (decided):** sign-up accepts only University of Rwanda addresses: ending in `@ur.ac.rw` or any `.ur.ac.rw` subdomain (for example `stud.ur.ac.rw`). One demo account for recruiters is allowed through an allow-list (`config/access.allowedEmails`) that only an admin edits in the Firebase console.
 
 ### Discovering events (E)
 - **E1 Home feed:** upcoming published events, soonest first. Past events are hidden from the feed.
@@ -85,8 +85,15 @@ Each feature has an ID so tests and PRs can refer to it.
 
 Image uploads, push notifications from the server, comments or likes, ticket sales or payments, calendar export, chat, iOS release, other languages.
 
-## 7. Open questions for Crescent
+## 7. Decisions (Crescent, 2026-12-17)
 
-- **Q1 Email rule:** should sign-up be limited to UR email addresses? If yes, which domains (for example `ur.ac.rw` and `stud.ur.ac.rw`)? Limiting it means a recruiter needs a demo account to try saving and submitting.
-- **Q2 Campuses:** should the venue list name the UR campuses (for example Nyarugenge, Gikondo, Remera, Huye, Rukara, Busogo, Nyagatare)? I've assumed yes.
-- **Q3 Repo:** move the app to a standalone repo of your own (history kept, starter credited) before Step 2? Recommended.
+| # | Question | Decision |
+|---|---|---|
+| Q1 | Limit sign-up to UR emails? | Yes: `@ur.ac.rw` or any `.ur.ac.rw` subdomain, plus one allow-listed demo account (see A7). |
+| Q2 | Campus list | Nyarugenge, Gikondo, Remera, Huye, Rukara, Busogo, Nyagatare (seeded; admins can add more). |
+| Q3 | Standalone repo | Yes: this repo, `crescent0420/isango`, with the full history. The old fork stays until Crescent decides. |
+| Q4 | Course workflows and templates | Replaced by the project's own CI and templates (separate PR). |
+
+## 8. Full requirements document
+
+The longer version, with the data model (ERD), the permission matrix and the status-flow diagram, is the shared document [Isango: User Requirements Document](https://claude.ai/artifact/JtkW5iGurfmJNLZb8AQ3Sk). The data model becomes `docs/` files in Step 2.
