@@ -38,11 +38,28 @@ export async function openApp(page) {
 export const button = (page, name) =>
   page.getByRole('button', { name, exact: false }).first();
 
-/** Clicks the text box number [index] on screen and types [text]. */
+/**
+ * Clicks the text box number [index] on screen and types [text].
+ *
+ * Flutter moves keyboard focus to its own hidden editing box a moment after
+ * the click. On a slow machine (like CI) the first letter can arrive before
+ * that and get lost, so this checks the box and types again if needed.
+ */
 export async function typeInto(page, index, text) {
   const box = page.locator('flt-semantics input, flt-semantics textarea').nth(index);
-  await box.click();
-  await page.keyboard.type(text, { delay: 5 });
+  for (let attempt = 1; ; attempt++) {
+    await box.click();
+    await page.waitForTimeout(150 * attempt);
+    await page.keyboard.press('ControlOrMeta+A');
+    await page.keyboard.press('Backspace');
+    await page.keyboard.type(text, { delay: 10 });
+    try {
+      await expect(box).toHaveValue(text, { timeout: 2_000 });
+      return;
+    } catch (error) {
+      if (attempt === 3) throw error;
+    }
+  }
 }
 
 export async function openTab(page, name) {
