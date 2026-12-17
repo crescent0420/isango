@@ -1,0 +1,9 @@
+[
+  { "id": "academic", "name": "Academic", "iconKey": "academic", "active": true, "sortOrder": 1 },
+  { "id": "career", "name": "Career", "iconKey": "career", "active": true, "sortOrder": 2 },
+  { "id": "clubs", "name": "Clubs", "iconKey": "clubs", "active": true, "sortOrder": 3 },
+  { "id": "culture", "name": "Culture", "iconKey": "culture", "active": true, "sortOrder": 4 },
+  { "id": "religious", "name": "Religious", "iconKey": "religious", "active": true, "sortOrder": 5 },
+  { "id": "sports", "name": "Sports", "iconKey": "sports", "active": true, "sortOrder": 6 },
+  { "id": "tech", "name": "Tech", "iconKey": "tech", "active": true, "sortOrder": 7 }
+]
