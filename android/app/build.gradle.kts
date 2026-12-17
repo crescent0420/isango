@@ -6,7 +6,10 @@ plugins {
 
 android {
     namespace = "ur.ac.rw.isango.isango_app"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications needs Android API 37 to compile against.
+    // This only changes which APIs the code can see; targetSdk (behaviour)
+    // and minSdk (which phones can install it) stay Flutter's defaults.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
