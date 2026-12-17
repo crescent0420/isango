@@ -1,0 +1,9 @@
+[
+  { "id": "nyarugenge", "name": "Nyarugenge", "active": true, "sortOrder": 1 },
+  { "id": "gikondo", "name": "Gikondo", "active": true, "sortOrder": 2 },
+  { "id": "remera", "name": "Remera", "active": true, "sortOrder": 3 },
+  { "id": "huye", "name": "Huye", "active": true, "sortOrder": 4 },
+  { "id": "rukara", "name": "Rukara", "active": true, "sortOrder": 5 },
+  { "id": "busogo", "name": "Busogo", "active": true, "sortOrder": 6 },
+  { "id": "nyagatare", "name": "Nyagatare", "active": true, "sortOrder": 7 }
+]
