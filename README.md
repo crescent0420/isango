@@ -9,7 +9,7 @@ Work in progress, rebuilt in 7 steps: Requirements, Database design, API (securi
 - Done (Steps 1-5): requirements, Firestore data model and security rules, the Firebase data layer, and every screen: guest browsing with search and filters, event details, sign up / verify / sign in, saving events, submitting and editing events, the admin review queue and settings.
 - Also done: reminders 1 hour before saved events (Android and iPhone) and "Add to calendar" (phone calendar app, Google Calendar on the web).
 - Step 6 (testing): 109 Flutter tests (91% line coverage), 47 security-rules tests and an end-to-end test of the real web app. See [docs/testing.md](docs/testing.md).
-- Next: Step 7 (real Firebase project, web hosting and Android APK). Until Step 7 the app runs against the Firebase emulators on your computer.
+- Step 7 (deployment): web app on Firebase Hosting at https://isango-app-3d075.web.app (deployed from `main` once the secrets in docs/deployment.md are added), Android APK on GitHub Releases. See [docs/deployment.md](docs/deployment.md). A normal `flutter run` uses the Firebase emulators on your computer; add `--dart-define=FIREBASE_ENV=live` to use the live project.
 - Platforms: Android and web; the iPhone app is built in CI (not signed or published).
 - Docs: [requirements](docs/requirements.md), [database](docs/database.md), [API and security rules](docs/api.md), [screens and app structure](docs/frontend.md).
 
@@ -34,7 +34,7 @@ Tests:
 
 ```text
 lib/
-  main.dart             starts Firebase (emulators until Step 7) and the app
+  main.dart             starts Firebase (emulators, or live with FIREBASE_ENV=live) and the app
   app.dart              routes and MaterialApp
   core/constants/       route names, app version
   core/theme/           colours, spacing, radii, text styles

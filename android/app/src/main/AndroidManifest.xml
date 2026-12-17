@@ -4,7 +4,7 @@
     <!-- Reminders: put scheduled reminders back after the phone restarts. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application
-        android:label="isango_app"
+        android:label="Isango"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

@@ -3,10 +3,23 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
-/// Which Firebase the app talks to.
+import 'firebase_options_live.dart';
+
+/// Which Firebase the app talks to, chosen when the app is built:
 ///
-/// Until the real Firebase project exists (Step 7), the app runs against the
-/// Firebase **emulators** on the developer's computer:
+/// - `flutter run` / `flutter build` (default): the Firebase **emulators** on
+///   the developer's computer. Nothing real is touched.
+/// - `--dart-define=FIREBASE_ENV=live`: the live project (Step 7). The
+///   deploy and release workflows build this way.
+const firebaseEnv = String.fromEnvironment(
+  'FIREBASE_ENV',
+  defaultValue: 'emulator',
+);
+
+/// True when the app uses the live Firebase project.
+const usesLiveFirebase = firebaseEnv == 'live';
+
+/// Emulator settings. Start the emulators with:
 ///
 ///     firebase emulators:start --only auth,firestore --project demo-isango
 ///
@@ -19,8 +32,12 @@ const _demoOptions = FirebaseOptions(
   projectId: 'demo-isango',
 );
 
-/// Starts Firebase and connects it to the local emulators.
+/// Starts Firebase: the live project, or the local emulators.
 Future<void> setUpFirebase() async {
+  if (usesLiveFirebase) {
+    await Firebase.initializeApp(options: LiveFirebaseOptions.currentPlatform);
+    return;
+  }
   await Firebase.initializeApp(options: _demoOptions);
 
   // The Android emulator reaches the computer at 10.0.2.2; web and desktop
