@@ -7,7 +7,7 @@ Isango runs on the free Firebase **Spark** plan. Nothing here needs a payment ca
 | Web app | Firebase Hosting: https://isango-app-3d075.web.app | `.github/workflows/deploy.yml`, on every push to `main` |
 | Security rules + indexes | Firestore, project `isango-app-3d075` | same workflow |
 | Starting data (categories, campuses) | Firestore | same workflow, run by hand with **seed** ticked (once) |
-| Android app | GitHub Releases (`isango-<version>.apk`) | `.github/workflows/release.yml`, when a `v*` tag is pushed |
+| Android app | GitHub Releases (`isango-<version>.apk`) | `.github/workflows/release.yml`, when a release with a `v*` tag is published |
 | iPhone app | not published | CI only checks that it builds (decision 2026-12-17) |
 
 ## The Firebase project
@@ -59,7 +59,7 @@ keytool -genkeypair -v -keystore isango-release.jks -alias isango \
 3. GitHub → Actions → Deploy → **Run workflow** with **seed** ticked: loads the categories and campuses.
 4. Sign up on the live site with your UR email and verify it.
 5. Run **Deploy** again with **admin_email** set to your email: your account becomes an admin.
-6. Android: `git tag v1.0.0 && git push origin v1.0.0`. The **Android release** workflow attaches the APK to a release.
+6. Android: on GitHub, **Releases → Draft a new release**, type a new tag such as `v1.0.0`, and **Publish**. (Or push the tag from a terminal.) The **Android release** workflow builds the signed APK and attaches it to that release in about 10 minutes.
 
 ## Checking that it works
 
