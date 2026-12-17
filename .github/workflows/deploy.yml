@@ -1,0 +1,93 @@
+name: Deploy
+
+# Puts main on the live Firebase project (Step 7):
+# - the web app on Firebase Hosting
+# - the Firestore security rules and indexes
+# The project id comes from .firebaserc. The login is a Google service
+# account key that only the repo owner can see (secret FIREBASE_SERVICE_ACCOUNT).
+
+on:
+  push:
+    branches: [main]
+  # Run by hand from the Actions tab. The two inputs are one-off jobs:
+  # loading the starting data, and making an account an admin.
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: Load seed/ (categories, campuses, config) into the live database
+        type: boolean
+        default: false
+      admin_email:
+        description: Make this account an admin (it must have signed up first)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+# One deploy at a time; a newer push waits for the running one.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+
+      - name: Test before deploying
+        run: flutter test
+
+      # FIREBASE_ENV=live makes the app use the real project, not the emulators.
+      - name: Build web (live Firebase)
+        run: flutter build web --release --dart-define=FIREBASE_ENV=live
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: rules-tests/package-lock.json
+
+      - name: Install Firebase CLI
+        working-directory: rules-tests
+        run: npm ci
+
+      # The key is written to a temporary file for this job only.
+      - name: Use the service account
+        env:
+          SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          key="$RUNNER_TEMP/service-account.json"
+          printf '%s' "$SERVICE_ACCOUNT" > "$key"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$key" >> "$GITHUB_ENV"
+
+      - name: Deploy hosting, rules and indexes
+        run: |
+          rules-tests/node_modules/.bin/firebase deploy \
+            --only hosting,firestore:rules,firestore:indexes \
+            --non-interactive
+
+      - name: Load starting data
+        if: inputs.seed
+        working-directory: rules-tests
+        run: node seed.js isango-app-3d075
+
+      - name: Make an admin
+        if: inputs.admin_email != ''
+        working-directory: rules-tests
+        env:
+          ADMIN_EMAIL: ${{ inputs.admin_email }}
+        run: node set-role.js isango-app-3d075 admin "$ADMIN_EMAIL"
+
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/service-account.json"
