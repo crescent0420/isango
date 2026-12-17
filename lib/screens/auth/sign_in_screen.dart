@@ -4,7 +4,9 @@ import 'package:isango_app/core/theme/app_colors.dart';
 import 'package:isango_app/core/theme/app_radii.dart';
 import 'package:isango_app/core/theme/app_spacing.dart';
 import 'package:isango_app/core/theme/app_text_styles.dart';
+import 'package:isango_app/data/data_failure.dart';
 import 'package:isango_app/screens/auth/widgets/auth_scaffold.dart';
+import 'package:isango_app/services/app_services.dart';
 
 typedef SignInSubmit = Future<void> Function(String email, String password);
 
@@ -45,7 +47,6 @@ class _SignInScreenState extends State<SignInScreen> {
 
   String? _validatePassword(String? value) {
     if (value == null || value.isEmpty) return 'Enter your password';
-    if (value.length < 6) return 'Password must be at least 6 characters';
     return null;
   }
 
@@ -59,28 +60,73 @@ class _SignInScreenState extends State<SignInScreen> {
     });
 
     try {
+      final email = _emailController.text.trim();
+      final password = _passwordController.text;
       final submit = widget.onSubmit;
       if (submit != null) {
-        await submit(_emailController.text.trim(), _passwordController.text);
+        await submit(email, password);
       } else {
-        await Future<void>.delayed(const Duration(milliseconds: 600));
+        await context.services.auth.signIn(email: email, password: password);
       }
       if (!mounted) return;
-      Navigator.pushReplacementNamed(context, AppRoutes.home);
-    } catch (_) {
+      final user = AppScope.maybeServicesOf(context)?.auth.currentUser;
+      if (user != null && !user.emailVerified) {
+        Navigator.pushReplacementNamed(context, AppRoutes.verifyEmail);
+      } else {
+        // Back to wherever the user was (usually Home), now signed in.
+        Navigator.popUntil(context, (route) => route.isFirst);
+      }
+    } catch (e) {
       if (!mounted) return;
       setState(() {
-        _submissionError =
-            'We could not sign you in. Check your details and try again.';
+        _submissionError = e is DataFailure
+            ? e.message
+            : 'We could not sign you in. Check your details and try again.';
       });
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
   }
 
-  void _onForgotPassword() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Password reset will be available soon.')),
+  /// A4: send Firebase's password reset email.
+  Future<void> _onForgotPassword() async {
+    final controller = TextEditingController(
+      text: _emailController.text.trim(),
+    );
+    final email = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Reset your password'),
+        content: TextField(
+          key: const Key('resetEmail'),
+          controller: controller,
+          keyboardType: TextInputType.emailAddress,
+          decoration: const InputDecoration(labelText: 'Email address'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: const Text('Send link'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (email == null || email.isEmpty || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await context.services.auth.sendPasswordReset(email);
+    } catch (_) {
+      // Same message either way, so nobody can test which emails exist.
+    }
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text('If $email has an account, a reset link is on its way.'),
+      ),
     );
   }
 
@@ -143,10 +189,7 @@ class _SignInScreenState extends State<SignInScreen> {
                 ),
                 child: const Text(
                   'Forgot Password?',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                 ),
               ),
               child: TextFormField(
@@ -178,8 +221,9 @@ class _SignInScreenState extends State<SignInScreen> {
               onPressed: _isSubmitting ? null : _onSignIn,
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.logisticsNavy,
-                disabledBackgroundColor:
-                    AppColors.logisticsNavy.withValues(alpha: 0.6),
+                disabledBackgroundColor: AppColors.logisticsNavy.withValues(
+                  alpha: 0.6,
+                ),
                 minimumSize: const Size.fromHeight(56),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppRadii.button),
@@ -206,9 +250,17 @@ class _SignInScreenState extends State<SignInScreen> {
             const SizedBox(height: AppSpacing.md),
             _SignUpFooter(
               isSubmitting: _isSubmitting,
-              onTap: () => Navigator.pushReplacementNamed(
-                context,
-                AppRoutes.signUp,
+              onTap: () =>
+                  Navigator.pushReplacementNamed(context, AppRoutes.signUp),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Center(
+              child: TextButton(
+                key: const Key('browseAsGuest'),
+                onPressed: _isSubmitting
+                    ? null
+                    : () => Navigator.popUntil(context, (r) => r.isFirst),
+                child: const Text('Browse events without signing in'),
               ),
             ),
           ],
@@ -293,13 +345,17 @@ class _LabeledField extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                height: 16 / 12,
-                fontWeight: FontWeight.w600,
-                color: labelColor ?? AppColors.nearBlackInk,
+            // Expanded lets the label wrap instead of overflowing when
+            // the phone uses a large font size.
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  height: 16 / 12,
+                  fontWeight: FontWeight.w600,
+                  color: labelColor ?? AppColors.nearBlackInk,
+                ),
               ),
             ),
             ?trailing,
@@ -328,17 +384,18 @@ class _SignUpFooter extends StatelessWidget {
             "Don't have an account? ",
             style: AppTextStyles.bodyMuted.copyWith(fontSize: 14),
           ),
-          GestureDetector(
+          // A real button (not a GestureDetector), so screen readers
+          // announce it and keyboards can reach it.
+          TextButton(
             key: const Key('goToSignUp'),
-            onTap: isSubmitting ? null : onTap,
+            onPressed: isSubmitting ? null : onTap,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(48, 48),
+              foregroundColor: AppColors.commandBlue,
+            ),
             child: const Text(
               'Sign Up',
-              style: TextStyle(
-                fontSize: 12,
-                height: 16 / 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.commandBlue,
-              ),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
             ),
           ),
         ],

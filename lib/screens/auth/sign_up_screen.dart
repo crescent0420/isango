@@ -4,12 +4,13 @@ import 'package:isango_app/core/theme/app_colors.dart';
 import 'package:isango_app/core/theme/app_radii.dart';
 import 'package:isango_app/core/theme/app_spacing.dart';
 import 'package:isango_app/core/theme/app_text_styles.dart';
+import 'package:isango_app/data/data_failure.dart';
+import 'package:isango_app/data/models/email_rule.dart';
+import 'package:isango_app/data/repositories/auth_repository.dart';
+import 'package:isango_app/services/app_services.dart';
 
-typedef SignUpSubmit = Future<void> Function(
-  String fullName,
-  String email,
-  String password,
-);
+typedef SignUpSubmit =
+    Future<void> Function(String fullName, String email, String password);
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key, this.onSubmit});
@@ -55,12 +56,17 @@ class _SignUpScreenState extends State<SignUpScreen> {
     if (!pattern.hasMatch(email)) {
       return 'Please use a valid university email address';
     }
+    if (!isUrEmail(email)) {
+      return 'Use your University of Rwanda email (ending in ur.ac.rw)';
+    }
     return null;
   }
 
   String? _validatePassword(String? value) {
     if (value == null || value.isEmpty) return 'Create a password';
-    if (value.length < 6) return 'Password must be at least 6 characters';
+    if (value.length < AuthRepository.minPasswordLength) {
+      return 'Password must be at least 8 characters';
+    }
     return null;
   }
 
@@ -88,7 +94,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
           _passwordController.text,
         );
       } else {
-        await Future<void>.delayed(const Duration(milliseconds: 600));
+        await context.services.auth.signUp(
+          fullName: _fullNameController.text.trim(),
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+        );
       }
       if (!mounted) return;
       Navigator.pushReplacementNamed(
@@ -96,11 +106,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
         AppRoutes.verifyEmail,
         arguments: _emailController.text.trim(),
       );
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       setState(() {
-        _submissionError =
-            'We could not create your account. Please try again.';
+        _submissionError = e is DataFailure
+            ? e.message
+            : 'We could not create your account. Please try again.';
       });
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
@@ -200,7 +211,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       enabled: !_isSubmitting,
                       autovalidateMode: AutovalidateMode.onUserInteraction,
                       decoration: const InputDecoration(
-                        hintText: 'your university email',
+                        hintText: 'you@ur.ac.rw',
                         border: InputBorder.none,
                         enabledBorder: InputBorder.none,
                         focusedBorder: InputBorder.none,
@@ -234,7 +245,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       enabled: !_isSubmitting,
                       decoration: const InputDecoration(
                         hintText: '••••••••',
-                        helperText: 'At least 6 characters',
+                        helperText: 'At least 8 characters',
                         border: InputBorder.none,
                         enabledBorder: InputBorder.none,
                         focusedBorder: InputBorder.none,
@@ -281,8 +292,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     onPressed: _isSubmitting ? null : _onSignUp,
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.logisticsNavy,
-                      disabledBackgroundColor:
-                          AppColors.logisticsNavy.withValues(alpha: 0.6),
+                      disabledBackgroundColor: AppColors.logisticsNavy
+                          .withValues(alpha: 0.6),
                       minimumSize: const Size.fromHeight(56),
                       shape: const StadiumBorder(),
                       textStyle: const TextStyle(
@@ -290,8 +301,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         fontWeight: FontWeight.w600,
                       ),
                       elevation: 6,
-                      shadowColor:
-                          AppColors.logisticsNavy.withValues(alpha: 0.25),
+                      shadowColor: AppColors.logisticsNavy.withValues(
+                        alpha: 0.25,
+                      ),
                     ),
                     child: _isSubmitting
                         ? const SizedBox(
@@ -359,10 +371,10 @@ class _StitchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final borderColor =
-        isError ? AppColors.criticalRed : AppColors.softBorder;
-    final iconColor =
-        isError ? AppColors.criticalRed : AppColors.mutedOperationalInk;
+    final borderColor = isError ? AppColors.criticalRed : AppColors.softBorder;
+    final iconColor = isError
+        ? AppColors.criticalRed
+        : AppColors.mutedOperationalInk;
     final fillColor = isError
         ? AppColors.criticalRed.withValues(alpha: 0.06)
         : AppColors.cardWhite;

@@ -31,29 +31,36 @@ class EventRepository {
   /// Operation 4 (E1-E3): upcoming approved events, soonest first.
   /// [until] limits the date range ("Today", "This week"); [word] searches
   /// the title.
+  ///
+  /// Firestore allows one `array-contains` per query, and we have no index
+  /// for category + word together. So the first search word goes to
+  /// Firestore, and any other words (and the category, when searching) are
+  /// checked here on the phone.
   Stream<List<Event>> watchFeed({
     String? categoryId,
     String? word,
     DateTime? until,
   }) {
+    final searchWords = word == null ? const <String>[] : titleWordsOf(word);
     Query<Map<String, dynamic>> query = _events
         .where('status', isEqualTo: EventStatus.approved.value)
         .where('startAt', isGreaterThanOrEqualTo: Timestamp.fromDate(_now()));
     if (until != null) {
       query = query.where('startAt', isLessThan: Timestamp.fromDate(until));
     }
-    if (categoryId != null) {
-      query = query.where('categoryId', isEqualTo: categoryId);
-    }
-    final searchWords = word == null ? const <String>[] : titleWordsOf(word);
     if (searchWords.isNotEmpty) {
       query = query.where('titleWords', arrayContains: searchWords.first);
+    } else if (categoryId != null) {
+      query = query.where('categoryId', isEqualTo: categoryId);
     }
-    return query
-        .orderBy('startAt')
-        .limit(100)
-        .snapshots()
-        .map((snap) => snap.docs.map(_fromDoc).toList());
+    return query.orderBy('startAt').limit(100).snapshots().map((snap) {
+      final events = snap.docs.map(_fromDoc);
+      return events.where((event) {
+        if (categoryId != null && event.categoryId != categoryId) return false;
+        final words = titleWordsOf(event.title);
+        return searchWords.every(words.contains);
+      }).toList();
+    });
   }
 
   /// Operation 5 (E4).

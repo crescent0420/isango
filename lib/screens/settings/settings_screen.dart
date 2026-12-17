@@ -1,16 +1,163 @@
 import 'package:flutter/material.dart';
-import 'package:isango_app/screens/shared/placeholder_screen.dart';
 
+import '../../core/constants/app_info.dart';
+import '../../core/constants/app_routes.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_text_styles.dart';
+import '../../services/app_services.dart';
+import '../../widgets/message_view.dart';
+
+/// Profile and settings (P1, P2, A6).
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const IsangoPlaceholderScreen(
-      title: "Settings",
-      message: "To be implemented later",
-      currentIndex: 3,
-      showBottomNavigation: true
+    final session = context.session;
+    final profile = session.profile;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Settings')),
+      body: ListView(
+        padding: const EdgeInsets.all(AppSpacing.page),
+        children: [
+          Card(
+            margin: EdgeInsets.zero,
+            child: !session.isSignedIn
+                ? ListTile(
+                    leading: const Icon(Icons.person_outline),
+                    title: const Text('You are browsing as a guest'),
+                    subtitle: const Text('Sign in to save and submit events.'),
+                    trailing: FilledButton(
+                      key: const Key('settingsSignIn'),
+                      onPressed: () =>
+                          Navigator.pushNamed(context, AppRoutes.login),
+                      child: const Text('Sign in'),
+                    ),
+                  )
+                : ListTile(
+                    leading: const Icon(Icons.person),
+                    title: Text(
+                      profile?.fullName ?? session.user!.displayName ?? '',
+                    ),
+                    subtitle: Text(
+                      [
+                        session.user!.email ?? '',
+                        if (session.isAdmin) 'Admin',
+                        if (session.needsVerification) 'Email not verified',
+                      ].join(' · '),
+                    ),
+                    trailing: profile == null
+                        ? null
+                        : IconButton(
+                            tooltip: 'Change name',
+                            icon: const Icon(Icons.edit_outlined),
+                            onPressed: () => _editName(context),
+                          ),
+                  ),
+          ),
+          if (profile != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            Card(
+              margin: EdgeInsets.zero,
+              child: SwitchListTile(
+                key: const Key('remindersSwitch'),
+                title: const Text('Event reminders'),
+                // The notifications themselves (S2) come in the next PR.
+                subtitle: const Text(
+                  '1 hour before saved events, on Android. '
+                  'Coming in the next update.',
+                ),
+                value: profile.remindersOn,
+                onChanged: (on) => _run(
+                  context,
+                  () => context.services.users.updateProfile(
+                    profile.uid,
+                    remindersOn: on,
+                  ),
+                ),
+              ),
+            ),
+          ],
+          if (session.isSignedIn) ...[
+            const SizedBox(height: AppSpacing.md),
+            Card(
+              margin: EdgeInsets.zero,
+              child: ListTile(
+                key: const Key('signOut'),
+                leading: const Icon(Icons.logout),
+                title: const Text('Sign out'),
+                onTap: () => _run(context, context.services.auth.signOut),
+              ),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.lg),
+          Text('About', style: AppTextStyles.title),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'Isango ${AppInfo.version}. Campus events for the University of '
+            'Rwanda community.\n\nBuilt by Ishimwe Crescent. The project '
+            'started from the course starter iPelino/isango_app by Pelin '
+            'Mutanguha (app shell and theme).',
+            style: AppTextStyles.bodyMuted,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _run(
+    BuildContext context,
+    Future<void> Function() action,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await action();
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(MessageView.messageOf(e))));
+    }
+  }
+
+  Future<void> _editName(BuildContext context) async {
+    final profile = context.session.profile!;
+    final controller = TextEditingController(text: profile.fullName);
+    final formKey = GlobalKey<FormState>();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Your name'),
+        content: Form(
+          key: formKey,
+          child: TextFormField(
+            controller: controller,
+            autofocus: true,
+            maxLength: 80,
+            decoration: const InputDecoration(labelText: 'Full name'),
+            validator: (v) => (v ?? '').trim().length < 2
+                ? 'Name must be at least 2 characters'
+                : null,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (formKey.currentState!.validate()) {
+                Navigator.pop(context, controller.text.trim());
+              }
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (name == null || !context.mounted) return;
+    await _run(
+      context,
+      () => context.services.users.updateProfile(profile.uid, fullName: name),
     );
   }
 }
