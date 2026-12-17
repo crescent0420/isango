@@ -9,6 +9,7 @@ import '../../core/utils/kigali_time.dart';
 import '../../data/models/event.dart';
 import '../../data/models/event_status.dart';
 import '../../services/app_services.dart';
+import '../../services/calendar.dart';
 import '../../widgets/catalog_builder.dart';
 import '../../widgets/category_style.dart';
 import '../../widgets/message_view.dart';
@@ -141,7 +142,19 @@ class _Details extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs),
         Text(event.description, style: AppTextStyles.body),
         const SizedBox(height: AppSpacing.lg),
-        if (event.status == EventStatus.approved) _SaveButton(event: event),
+        if (event.status == EventStatus.approved) ...[
+          _SaveButton(event: event),
+          const SizedBox(height: AppSpacing.sm),
+          OutlinedButton.icon(
+            key: const Key('addToCalendar'),
+            onPressed: () => _addToCalendar(context),
+            icon: const Icon(Icons.edit_calendar_outlined),
+            label: const Text('Add to calendar'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+            ),
+          ),
+        ],
         if (link != null) ...[
           const SizedBox(height: AppSpacing.sm),
           OutlinedButton.icon(
@@ -160,6 +173,25 @@ class _Details extends StatelessWidget {
         if (session.isAdmin) ..._adminButtons(context),
       ],
     );
+  }
+
+  /// Opens the phone's calendar app (or Google Calendar on the web) with
+  /// the event filled in; the user confirms there.
+  Future<void> _addToCalendar(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final opened = await context.services.calendar.add(
+        CalendarEntry.fromEvent(
+          event,
+          campusName: catalog.campusName(event.campusId),
+        ),
+      );
+      if (!opened) throw StateError('not opened');
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Could not open your calendar.')),
+      );
+    }
   }
 
   List<Widget> _adminButtons(BuildContext context) {
@@ -259,6 +291,7 @@ class _SaveButton extends StatelessWidget {
     }
     final uid = session.user!.uid;
     final saved = context.services.saved;
+    final reminders = context.services.reminders;
     return StreamBuilder<bool>(
       stream: saved.watchIsSaved(uid, event.id),
       builder: (context, snap) {
@@ -274,6 +307,12 @@ class _SaveButton extends StatelessWidget {
                       await saved.unsave(uid, event.id);
                     } else {
                       await saved.save(uid, event);
+                      // After a save, ask once to allow reminder
+                      // notifications (Android 13+ and iPhone ask; older
+                      // Android allows them already).
+                      if (session.profile?.remindersOn ?? false) {
+                        await reminders.requestPermission();
+                      }
                     }
                   } catch (e) {
                     messenger.showSnackBar(

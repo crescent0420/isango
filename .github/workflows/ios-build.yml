@@ -1,0 +1,41 @@
+name: iPhone build
+
+# Building for iPhone needs a Mac. GitHub's macOS machines count about 10x
+# against the free minutes, so this runs only when something that affects
+# the iPhone app changes, or when started by hand (Actions > iPhone build
+# > Run workflow). It checks that the app compiles; it is not signed and
+# cannot be installed on a phone (that needs an Apple developer account).
+
+on:
+  pull_request:
+    paths:
+      - 'ios/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.github/workflows/ios-build.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+
+      - name: Build iPhone app (no code signing)
+        run: flutter build ios --release --no-codesign

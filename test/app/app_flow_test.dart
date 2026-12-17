@@ -92,6 +92,28 @@ void main() {
       expect(find.text('UR Tech Club'), findsOneWidget);
       expect(find.text('Sign in to save'), findsOneWidget);
     });
+
+    testWidgets('"Add to calendar" works without an account', (tester) async {
+      final app = await TestApp.start(tester);
+      await app.addEvent('a');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tech Talk on AI'));
+      await tester.pumpAndSettle();
+
+      final button = find.byKey(const Key('addToCalendar'));
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+
+      final entry = app.calendar.added.single;
+      expect(entry.title, 'Tech Talk on AI');
+      expect(
+        entry.location,
+        'Muhabura Hall, Nyarugenge campus, University of Rwanda',
+      );
+      expect(entry.startAt, DateTime.utc(2026, 12, 20, 12));
+      expect(entry.description, contains('Organizer: UR Tech Club'));
+    });
   });
 
   testWidgets('unverified user is asked to verify before saving', (
@@ -126,6 +148,47 @@ void main() {
           .collection('savedEvents')
           .get();
       expect(saved.docs.single.id, 'a');
+
+      // A reminder 1 hour before (12:00 UTC start -> 11:00 UTC), and the
+      // app asked once for notification permission.
+      expect(app.reminders.permissionRequests, 1);
+      expect(app.reminders.scheduled.single.eventId, 'a');
+      expect(app.reminders.scheduled.single.at, DateTime.utc(2026, 12, 20, 11));
+    });
+
+    testWidgets('turning reminders off removes them', (tester) async {
+      final app = await TestApp.start(tester, as: As.student);
+      await app.addEvent('a');
+      await app.services.saved.save(
+        'me',
+        (await app.services.events.getEvent('a'))!,
+      );
+      await tester.pumpAndSettle();
+      expect(app.reminders.scheduled, hasLength(1));
+
+      await openTab(tester, 'Settings');
+      await tester.tap(find.byKey(const Key('remindersSwitch')));
+      await tester.pumpAndSettle();
+      expect(app.reminders.scheduled, isEmpty);
+
+      await tester.tap(find.byKey(const Key('remindersSwitch')));
+      await tester.pumpAndSettle();
+      expect(app.reminders.scheduled, hasLength(1));
+      expect(app.reminders.permissionRequests, 1, reason: 'asked on turn-on');
+    });
+
+    testWidgets('signing out clears reminders', (tester) async {
+      final app = await TestApp.start(tester, as: As.student);
+      await app.addEvent('a');
+      await app.services.saved.save(
+        'me',
+        (await app.services.events.getEvent('a'))!,
+      );
+      await tester.pumpAndSettle();
+      await openTab(tester, 'Settings');
+      await tester.tap(find.byKey(const Key('signOut')));
+      await tester.pumpAndSettle();
+      expect(app.reminders.scheduled, isEmpty);
     });
 
     testWidgets('submit form checks fields, then submits as Pending', (

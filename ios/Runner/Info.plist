@@ -66,5 +66,11 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Isango adds the events you choose to your calendar.</string>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>Isango adds the events you choose to your calendar.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>The calendar screen may suggest places from your contacts. Isango does not read your contacts.</string>
 </dict>
 </plist>
