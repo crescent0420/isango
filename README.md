@@ -6,31 +6,42 @@ Isango is a Flutter app (Android and web) where the University of Rwanda communi
 
 Work in progress, rebuilt in 7 steps: Requirements, Database design, API (security rules) design, Backend, Frontend, Testing, Deployment.
 
-- Done: theme, navigation shell, the Sign In, Sign Up and Verify Email screens, Firestore security rules, and the Firebase data layer in `lib/data/` (not yet connected to the screens; that is Step 5).
-- Requirements: [docs/requirements.md](docs/requirements.md). Database: [docs/database.md](docs/database.md). API and security rules: [docs/api.md](docs/api.md).
+- Done (Steps 1-5): requirements, Firestore data model and security rules, the Firebase data layer, and every screen: guest browsing with search and filters, event details, sign up / verify / sign in, saving events, submitting and editing events, the admin review queue and settings.
+- Next: reminder notifications (requirement S2), Step 6 (more testing) and Step 7 (real Firebase project, web hosting and Android APK). Until Step 7 the app runs against the Firebase emulators on your computer.
+- Docs: [requirements](docs/requirements.md), [database](docs/database.md), [API and security rules](docs/api.md), [screens and app structure](docs/frontend.md).
 
 ## Getting started
 
-1. Install Flutter (stable, 3.50 or newer) and check it with `flutter doctor`.
-2. `flutter pub get`
-3. `flutter run` (Android device or emulator) or `flutter run -d chrome` (web).
-4. `flutter test` runs the Dart tests.
-5. Security rules and seed tests: `cd rules-tests && npm ci && npm test` (Node 22+, Java 25+).
-6. Load categories and campuses into a local emulator: `cd rules-tests && npm run seed:emulator`.
+You need Flutter (stable, 3.50 or newer), Node 22+ and Java 25+ (for the Firebase emulators).
+
+1. `flutter pub get`, then `cd rules-tests && npm ci`.
+2. **Terminal 1:** `cd rules-tests && npm run emulators` starts the local Auth and Firestore emulators (data is wiped when you stop them).
+3. **Terminal 2:** `cd rules-tests && npm run seed:local` loads the categories and campuses.
+4. **Terminal 3:** `flutter run -d chrome` (web) or `flutter run` (Android emulator).
+5. Sign up with any address ending in `ur.ac.rw`. The emulator sends no real email: the verification link is printed in terminal 1. Open it, then tap "I've verified my email".
+6. To try the admin side: `cd rules-tests && npm run role:local -- admin you@ur.ac.rw`, then sign out and in again.
+
+Tests:
+
+- `flutter test`: models, repositories and screens (uses a fake Firestore, no emulator needed).
+- `cd rules-tests && npm test`: security rules and the developer scripts against the emulators.
 
 ## Project structure
 
 ```text
 lib/
+  main.dart             starts Firebase (emulators until Step 7) and the app
   app.dart              routes and MaterialApp
-  core/constants/       route names
+  core/constants/       route names, app version
   core/theme/           colours, spacing, radii, text styles
+  core/utils/           Kigali time formatting
   data/models/          plain Dart models and validation rules
   data/repositories/    Firebase reads and writes, one class per collection
-  screens/              one folder per screen (auth, home, saved, submit, settings)
-  widgets/              shared widgets (bottom navigation)
-test/                   widget, model and repository tests
-rules-tests/            security rules tests and the seed script (Node)
+  services/             AppServices (all repositories) and Session (who is signed in)
+  screens/              shell (tabs), home, event, saved, submit, review, settings, auth
+  widgets/              shared widgets (event card, messages, sign-in gate, ...)
+test/                   widget, model, repository and app-flow tests
+rules-tests/            security rules tests and developer scripts (Node)
 seed/                   starting categories, campuses and config
 docs/                   requirements and design documents
 ```

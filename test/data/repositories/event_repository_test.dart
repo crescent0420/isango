@@ -262,6 +262,15 @@ void main() {
         ),
         ['talk', 'match'],
       );
+      // Every search word must match, and word + category work together.
+      expect(
+        (await events.watchFeed(word: 'tech fair').first).map((e) => e.id),
+        ['far'],
+      );
+      expect(
+        (await events.watchFeed(word: 'tech', categoryId: 'sports').first),
+        isEmpty,
+      );
     });
 
     test(

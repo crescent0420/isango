@@ -13,10 +13,20 @@ Map<String, dynamic> toFirestore(Map<String, dynamic> map) => {
         : entry.value,
 };
 
+/// Fields the app always writes with `FieldValue.serverTimestamp()`.
+const _serverTimeFields = {'createdAt', 'updatedAt', 'savedAt'};
+
 /// After reading: Timestamp -> DateTime (UTC).
+///
+/// Right after a write, Firestore shows the change at once from the phone's
+/// cache, but a server timestamp has no value yet and reads as null. For
+/// the fields above we use the phone's clock until the real value arrives
+/// (Firestore calls this an "estimate"), so the models never see null.
 Map<String, dynamic> fromFirestore(Map<String, dynamic> map) => {
   for (final entry in map.entries)
-    entry.key: entry.value is Timestamp
-        ? (entry.value as Timestamp).toDate().toUtc()
-        : entry.value,
+    entry.key: switch (entry.value) {
+      final Timestamp t => t.toDate().toUtc(),
+      null when _serverTimeFields.contains(entry.key) => DateTime.now().toUtc(),
+      final other => other,
+    },
 };

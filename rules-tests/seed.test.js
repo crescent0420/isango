@@ -1,7 +1,9 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { initializeApp, deleteApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { seed } from './seed.js';
+import { setRole } from './set-role.js';
 
 // Runs inside `firebase emulators:exec`, which sets FIRESTORE_EMULATOR_HOST,
 // so the Admin SDK talks to the emulator and never to a real project.
@@ -45,5 +47,25 @@ describe('seed script', () => {
     await seed(db);
     expect((await db.collection('categories').get()).size).toBe(7);
     expect((await db.collection('campuses').get()).size).toBe(7);
+  });
+});
+
+describe('set-role script', () => {
+  const auth = getAuth(app);
+
+  test('makes a user an admin and back', async () => {
+    const user = await auth.createUser({ email: 'boss@ur.ac.rw' });
+    await db.doc(`users/${user.uid}`).set({ fullName: 'Boss', role: 'student' });
+
+    await setRole(auth, db, 'boss@ur.ac.rw', 'admin');
+    expect((await db.doc(`users/${user.uid}`).get()).data().role).toBe('admin');
+    await setRole(auth, db, 'boss@ur.ac.rw', 'student');
+    expect((await db.doc(`users/${user.uid}`).get()).data().role).toBe('student');
+  });
+
+  test('refuses unknown roles and accounts without a profile', async () => {
+    await expect(setRole(auth, db, 'boss@ur.ac.rw', 'owner')).rejects.toThrow('Role must be');
+    await auth.createUser({ email: 'new@ur.ac.rw' });
+    await expect(setRole(auth, db, 'new@ur.ac.rw', 'admin')).rejects.toThrow('no profile');
   });
 });

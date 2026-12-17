@@ -26,6 +26,12 @@ void main() {
       expect(back['at'], testNow);
       expect((back['at'] as DateTime).isUtc, isTrue);
     });
+
+    test('a pending server timestamp reads as an estimate, not null', () {
+      final back = fromFirestore({'createdAt': null, 'reviewedAt': null});
+      expect(back['createdAt'], isA<DateTime>());
+      expect(back['reviewedAt'], isNull, reason: 'may really be empty');
+    });
   });
 
   group('DataFailure', () {

@@ -1,51 +1,51 @@
 import 'package:flutter/material.dart';
-import 'package:isango_app/core/constants/app_routes.dart';
 
+/// The tabs at the bottom of the main shell. Admins get a Review tab.
 class IsangoBottomNavigation extends StatelessWidget {
   const IsangoBottomNavigation({
-    super.key, required this.currentIndex
-});
+    super.key,
+    required this.currentIndex,
+    required this.onSelected,
+    this.showReview = false,
+  });
 
   final int currentIndex;
+  final ValueChanged<int> onSelected;
+  final bool showReview;
 
   @override
   Widget build(BuildContext context) {
-    
     return NavigationBar(
       selectedIndex: currentIndex,
-      onDestinationSelected: (index){
-        final routes = <String>[
-          AppRoutes.home,
-          AppRoutes.saved,
-          AppRoutes.submitEvent,
-          AppRoutes.settings
-        ];
-        
-        if(routes[index] != ModalRoute.of(context)?.settings.name){
-          Navigator.pushReplacementNamed(context, routes[index]);
-        }
-      },
-      destinations: const [
-        NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            label: "Home"
+      onDestinationSelected: onSelected,
+      destinations: [
+        const NavigationDestination(
+          icon: Icon(Icons.home_outlined),
+          selectedIcon: Icon(Icons.home),
+          label: 'Home',
         ),
-        NavigationDestination(
-            icon: Icon(Icons.bookmark_outline),
-            label: "Saved"
+        const NavigationDestination(
+          icon: Icon(Icons.bookmark_outline),
+          selectedIcon: Icon(Icons.bookmark),
+          label: 'Saved',
         ),
-
-        NavigationDestination(
-            icon: Icon(Icons.circle_outlined),
-            label: "Submit"
+        const NavigationDestination(
+          icon: Icon(Icons.add_circle_outline),
+          selectedIcon: Icon(Icons.add_circle),
+          label: 'Submit',
         ),
-        NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            label: "Settings"
+        if (showReview)
+          const NavigationDestination(
+            icon: Icon(Icons.fact_check_outlined),
+            selectedIcon: Icon(Icons.fact_check),
+            label: 'Review',
+          ),
+        const NavigationDestination(
+          icon: Icon(Icons.settings_outlined),
+          selectedIcon: Icon(Icons.settings),
+          label: 'Settings',
         ),
       ],
     );
-    
   }
-
 }

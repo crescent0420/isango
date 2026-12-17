@@ -6,7 +6,8 @@
 // It uses the Firebase Admin SDK, which skips the security rules, so it is
 // a developer tool only and never ships in the app.
 //
-// Emulator:   npm run seed:emulator
+// Emulator already running (npm run emulators):  npm run seed:local
+// One-off emulator run (starts and stops it):     npm run seed:emulator
 // Real project (Step 7): set GOOGLE_APPLICATION_CREDENTIALS to a service
 // account key file kept OUTSIDE the repo, then: npm run seed -- <project-id>
 //
@@ -16,6 +17,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { initializeApp, deleteApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
+import { describeTarget, useEmulatorFlag } from './cli.js';
 
 const seedDir = new URL('../seed/', import.meta.url);
 const readJson = (name) => JSON.parse(readFileSync(new URL(name, seedDir), 'utf8'));
@@ -38,18 +40,16 @@ export async function seed(db) {
   return count;
 }
 
-// Run from the command line: node seed.js <project-id>
+// Run from the command line: node seed.js <project-id> [--emulator]
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const projectId = process.argv[2];
+  const { positional } = useEmulatorFlag(process.argv.slice(2));
+  const [projectId] = positional;
   if (!projectId) {
-    console.error('Usage: node seed.js <project-id>');
+    console.error('Usage: node seed.js <project-id> [--emulator]');
     process.exit(1);
   }
-  const target = process.env.FIRESTORE_EMULATOR_HOST
-    ? `the emulator at ${process.env.FIRESTORE_EMULATOR_HOST}`
-    : `the REAL project "${projectId}"`;
   const app = initializeApp({ projectId });
   const count = await seed(getFirestore(app));
-  console.log(`Wrote ${count} documents to ${target}.`);
+  console.log(`Wrote ${count} documents to ${describeTarget(projectId)}.`);
   await deleteApp(app);
 }
