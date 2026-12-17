@@ -3,6 +3,7 @@
 // Flutter draws the app on a canvas. With "semantics" switched on it also
 // builds an accessibility tree (buttons, tabs, text boxes), which is what
 // Playwright's getByRole() reads, the same way a screen reader does.
+import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect } from '@playwright/test';
 
@@ -58,3 +59,9 @@ export async function eventually(check, timeout = 15_000) {
     await new Promise((r) => setTimeout(r, 300));
   }
 }
+
+/**
+ * A new random password for an emulator test account. It is made when the
+ * tests start and never written down, so there is no real secret in the repo.
+ */
+export const randomTestPassword = () => randomBytes(12).toString('base64url');

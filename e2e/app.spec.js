@@ -4,7 +4,14 @@ import { test, expect } from '@playwright/test';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { adminApp } from './global-setup.js';
-import { button, eventually, openApp, openTab, typeInto } from './helpers.js';
+import {
+  button,
+  eventually,
+  openApp,
+  openTab,
+  randomTestPassword,
+  typeInto,
+} from './helpers.js';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -16,7 +23,7 @@ const auth = getAuth(app);
 const student = {
   name: 'Eric Niyonzima',
   email: `e2e-${Date.now()}@stud.ur.ac.rw`,
-  password: `pw-${Math.random().toString(36).slice(2, 12)}`,
+  password: randomTestPassword(),
 };
 const newEventTitle = 'Robotics Club Open Day';
 

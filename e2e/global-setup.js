@@ -1,9 +1,9 @@
 // Runs once before the tests: empties the emulators and loads test data.
-import { randomBytes } from 'node:crypto';
 import { initializeApp, deleteApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { readFileSync } from 'node:fs';
+import { randomTestPassword } from './helpers.js';
 
 export const projectId = 'demo-isango';
 const firestoreHost = '127.0.0.1:8080';
@@ -73,7 +73,7 @@ export default async function globalSetup() {
   }
 
   // 3. An admin with a random password for this run only (never saved).
-  const adminPassword = randomBytes(12).toString('base64url');
+  const adminPassword = randomTestPassword();
   const admin = await auth.createUser({
     email: 'admin@ur.ac.rw',
     password: adminPassword,
