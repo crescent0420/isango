@@ -97,3 +97,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Firebase service account keys (used by the seed script) never go in git
+*service-account*.json
+*-firebase-adminsdk-*.json
