@@ -347,7 +347,9 @@ class _ResendButton extends StatelessWidget {
               children: [
                 const Icon(Icons.send, size: 18),
                 const SizedBox(width: AppSpacing.xs),
-                Text(label),
+                // Flexible: on a narrow phone with large text the label
+                // wraps instead of overflowing the button.
+                Flexible(child: Text(label, textAlign: TextAlign.center)),
               ],
             ),
     );

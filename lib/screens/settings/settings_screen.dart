@@ -134,45 +134,69 @@ class SettingsScreen extends StatelessWidget {
 
   Future<void> _editName(BuildContext context) async {
     final profile = context.session.profile!;
-    final controller = TextEditingController(text: profile.fullName);
-    final formKey = GlobalKey<FormState>();
     final name = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Your name'),
-        content: Form(
-          key: formKey,
-          child: TextFormField(
-            controller: controller,
-            autofocus: true,
-            maxLength: 80,
-            decoration: const InputDecoration(labelText: 'Full name'),
-            validator: (v) => (v ?? '').trim().length < 2
-                ? 'Name must be at least 2 characters'
-                : null,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () {
-              if (formKey.currentState!.validate()) {
-                Navigator.pop(context, controller.text.trim());
-              }
-            },
-            child: const Text('Save'),
-          ),
-        ],
-      ),
+      builder: (context) => _NameDialog(initial: profile.fullName),
     );
-    controller.dispose();
     if (name == null || !context.mounted) return;
     await _run(
       context,
       () => context.services.users.updateProfile(profile.uid, fullName: name),
+    );
+  }
+}
+
+/// Asks for a new name. It owns its text controller, so the controller is
+/// disposed only after the dialog's closing animation has finished (P1).
+class _NameDialog extends StatefulWidget {
+  const _NameDialog({required this.initial});
+
+  final String initial;
+
+  @override
+  State<_NameDialog> createState() => _NameDialogState();
+}
+
+class _NameDialogState extends State<_NameDialog> {
+  late final _controller = TextEditingController(text: widget.initial);
+  final _formKey = GlobalKey<FormState>();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Your name'),
+      content: Form(
+        key: _formKey,
+        child: TextFormField(
+          controller: _controller,
+          autofocus: true,
+          maxLength: 80,
+          decoration: const InputDecoration(labelText: 'Full name'),
+          validator: (v) => (v ?? '').trim().length < 2
+              ? 'Name must be at least 2 characters'
+              : null,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () {
+            if (_formKey.currentState!.validate()) {
+              Navigator.pop(context, _controller.text.trim());
+            }
+          },
+          child: const Text('Save'),
+        ),
+      ],
     );
   }
 }

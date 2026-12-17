@@ -8,7 +8,8 @@ Work in progress, rebuilt in 7 steps: Requirements, Database design, API (securi
 
 - Done (Steps 1-5): requirements, Firestore data model and security rules, the Firebase data layer, and every screen: guest browsing with search and filters, event details, sign up / verify / sign in, saving events, submitting and editing events, the admin review queue and settings.
 - Also done: reminders 1 hour before saved events (Android and iPhone) and "Add to calendar" (phone calendar app, Google Calendar on the web).
-- Next: Step 6 (more testing) and Step 7 (real Firebase project, web hosting and Android APK). Until Step 7 the app runs against the Firebase emulators on your computer.
+- Step 6 (testing): 109 Flutter tests (91% line coverage), 47 security-rules tests and an end-to-end test of the real web app. See [docs/testing.md](docs/testing.md).
+- Next: Step 7 (real Firebase project, web hosting and Android APK). Until Step 7 the app runs against the Firebase emulators on your computer.
 - Platforms: Android and web; the iPhone app is built in CI (not signed or published).
 - Docs: [requirements](docs/requirements.md), [database](docs/database.md), [API and security rules](docs/api.md), [screens and app structure](docs/frontend.md).
 
@@ -27,6 +28,7 @@ Tests:
 
 - `flutter test`: models, repositories and screens (uses a fake Firestore, no emulator needed).
 - `cd rules-tests && npm test`: security rules and the developer scripts against the emulators.
+- `cd e2e && npm run test:emulators`: the real web build in Chromium against the emulators (build the web app first; steps in [docs/testing.md](docs/testing.md)).
 
 ## Project structure
 
@@ -44,6 +46,8 @@ lib/
   widgets/              shared widgets (event card, messages, sign-in gate, ...)
 test/                   widget, model, repository and app-flow tests
 rules-tests/            security rules tests and developer scripts (Node)
+e2e/                    end-to-end tests of the web app (Playwright)
+tool/                   check_coverage.dart, used by CI
 seed/                   starting categories, campuses and config
 docs/                   requirements and design documents
 ```

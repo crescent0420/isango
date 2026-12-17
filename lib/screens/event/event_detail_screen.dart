@@ -35,9 +35,12 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     _future = context.services.events.getEvent(widget.eventId);
   }
 
-  void _reload() => setState(
-    () => _future = context.services.events.getEvent(widget.eventId),
-  );
+  // A block body: setState must not return the Future (it asserts in debug).
+  void _reload() {
+    setState(() {
+      _future = context.services.events.getEvent(widget.eventId);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
