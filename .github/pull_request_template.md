@@ -1,38 +1,19 @@
-<!-- isango-pr-template:v1 -->
+## What
 
-## Summary
+<!-- What this PR changes, in plain words. -->
 
-<!-- Explain the user-visible or repo-level goal of this PR. -->
+## Why
 
-## Linked Issue
+<!-- The requirement ID (for example U1) or issue this answers. -->
 
-<!-- Link the driving issue, for example: Closes #12 -->
+## How it was tested
 
-## What Changed
+<!-- Commands you ran and their result, e.g. flutter test: 12/12 passed. -->
 
-<!-- List the concrete implementation changes. -->
+## Screenshots
 
-## Visual Evidence
+<!-- For UI changes. Write "Not applicable" otherwise. -->
 
-<!-- Add screenshots, recordings, or exported design references when UI changed. -->
+## Out of scope
 
-## Test Evidence
-
-<!-- Paste the commands you ran and the outcome. -->
-
-## Route and State Impact
-
-<!-- Describe affected routes, navigation changes, and any state or provider hooks added. -->
-
-## Checklist
-
-- [ ] I linked the driving issue
-- [ ] I described the user-visible change
-- [ ] I added visual evidence for UI changes or marked it not applicable
-- [ ] I included fresh test evidence or explained why verification was not possible
-- [ ] I listed route or state impact, or marked it not applicable
-- [ ] I listed what remains out of scope
-
-## Out of Scope
-
-<!-- List follow-up work that is intentionally not part of this PR. -->
+<!-- What this PR intentionally leaves for later. -->
