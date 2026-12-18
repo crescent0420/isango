@@ -56,6 +56,8 @@ No state-management package was added: Flutter's own `InheritedNotifier`, `Strea
 - **Images:** no uploads on the free plan, so each category has an icon and colour (`CategoryStyle`). An event can link to a poster (`EventPoster`), shown on its card and details page; if the link fails, the category panel shows instead. On the web, `WebHtmlElementStrategy.fallback` shows posters from hosts that send no CORS header.
 - **Registration link:** opened with the `url_launcher` package (the standard Flutter way to open a link in the browser).
 - **Accessibility:** buttons are real buttons (the old "Sign Up" text link was a `GestureDetector`, invisible to screen readers), icon buttons have tooltips, and the sign-in labels wrap at large font sizes instead of overflowing.
+- **Material import:** Flutter 3.47 moved the Material widgets out of the SDK into the `material_ui` package, and `package:flutter/material.dart` is now deprecated. Every file imports `package:material_ui/material_ui.dart` instead, so `flutter analyze` reports no issues.
+- **Shared form pieces:** the sign-in and sign-up screens use the same field label (`FieldLabel`) and error box (`FormErrorBanner`) from `lib/screens/auth/widgets/form_parts.dart`, so a style change happens in one place.
 
 ## 5. Running against Firebase
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:isango_app/core/constants/app_routes.dart';
 import 'package:isango_app/core/theme/app_colors.dart';
 import 'package:isango_app/core/theme/app_radii.dart';
@@ -7,6 +7,7 @@ import 'package:isango_app/core/theme/app_text_styles.dart';
 import 'package:isango_app/data/data_failure.dart';
 import 'package:isango_app/data/models/email_rule.dart';
 import 'package:isango_app/data/repositories/auth_repository.dart';
+import 'package:isango_app/screens/auth/widgets/form_parts.dart';
 import 'package:isango_app/services/app_services.dart';
 
 typedef SignUpSubmit =
@@ -176,7 +177,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   if (_submissionError != null) ...[
-                    _ErrorBanner(message: _submissionError!),
+                    FormErrorBanner(
+                      key: const Key('signUpError'),
+                      message: _submissionError!,
+                    ),
                     const SizedBox(height: AppSpacing.md),
                   ],
                   _StitchField(
@@ -388,15 +392,7 @@ class _StitchField extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.only(left: AppSpacing.sm),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              height: 16 / 12,
-              fontWeight: FontWeight.w600,
-              color: isError ? AppColors.criticalRed : AppColors.nearBlackInk,
-            ),
-          ),
+          child: FieldLabel(label, isError: isError),
         ),
         const SizedBox(height: AppSpacing.xs),
         Container(
@@ -434,39 +430,6 @@ class _StitchField extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _ErrorBanner extends StatelessWidget {
-  const _ErrorBanner({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      key: const Key('signUpError'),
-      padding: const EdgeInsets.all(AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: AppColors.criticalRed.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadii.input),
-        border: Border.all(color: AppColors.criticalRed.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.error_outline, color: AppColors.criticalRed),
-          const SizedBox(width: AppSpacing.xs),
-          Expanded(
-            child: Text(
-              message,
-              style: AppTextStyles.bodyMuted.copyWith(
-                color: AppColors.criticalRed,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

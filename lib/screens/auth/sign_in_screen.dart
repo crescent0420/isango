@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:isango_app/core/constants/app_routes.dart';
 import 'package:isango_app/core/theme/app_colors.dart';
 import 'package:isango_app/core/theme/app_radii.dart';
@@ -6,6 +6,7 @@ import 'package:isango_app/core/theme/app_spacing.dart';
 import 'package:isango_app/core/theme/app_text_styles.dart';
 import 'package:isango_app/data/data_failure.dart';
 import 'package:isango_app/screens/auth/widgets/auth_scaffold.dart';
+import 'package:isango_app/screens/auth/widgets/form_parts.dart';
 import 'package:isango_app/services/app_services.dart';
 
 typedef SignInSubmit = Future<void> Function(String email, String password);
@@ -143,12 +144,15 @@ class _SignInScreenState extends State<SignInScreen> {
             const _Intro(),
             const SizedBox(height: AppSpacing.lg),
             if (_submissionError != null) ...[
-              _SubmissionErrorBanner(message: _submissionError!),
+              FormErrorBanner(
+                key: const Key('signInError'),
+                message: _submissionError!,
+              ),
               const SizedBox(height: AppSpacing.md),
             ],
             _LabeledField(
               label: 'Email Address',
-              labelColor: _emailHasError ? AppColors.criticalRed : null,
+              isError: _emailHasError,
               child: TextFormField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
@@ -331,13 +335,13 @@ class _LabeledField extends StatelessWidget {
     required this.label,
     required this.child,
     this.trailing,
-    this.labelColor,
+    this.isError = false,
   });
 
   final String label;
   final Widget child;
   final Widget? trailing;
-  final Color? labelColor;
+  final bool isError;
 
   @override
   Widget build(BuildContext context) {
@@ -349,17 +353,7 @@ class _LabeledField extends StatelessWidget {
           children: [
             // Expanded lets the label wrap instead of overflowing when
             // the phone uses a large font size.
-            Expanded(
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  height: 16 / 12,
-                  fontWeight: FontWeight.w600,
-                  color: labelColor ?? AppColors.nearBlackInk,
-                ),
-              ),
-            ),
+            Expanded(child: FieldLabel(label, isError: isError)),
             ?trailing,
           ],
         ),
@@ -398,39 +392,6 @@ class _SignUpFooter extends StatelessWidget {
             child: const Text(
               'Sign Up',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SubmissionErrorBanner extends StatelessWidget {
-  const _SubmissionErrorBanner({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      key: const Key('signInError'),
-      padding: const EdgeInsets.all(AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: AppColors.criticalRed.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadii.input),
-        border: Border.all(color: AppColors.criticalRed.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.error_outline, color: AppColors.criticalRed),
-          const SizedBox(width: AppSpacing.xs),
-          Expanded(
-            child: Text(
-              message,
-              style: AppTextStyles.bodyMuted.copyWith(
-                color: AppColors.criticalRed,
-              ),
             ),
           ),
         ],
