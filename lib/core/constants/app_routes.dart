@@ -11,4 +11,7 @@ class AppRoutes {
 
   /// Argument: the Pending event to edit, or nothing for a new one.
   static const eventForm = '/event-form';
+
+  /// Admin: add, rename and hide categories (R5).
+  static const categories = '/categories';
 }

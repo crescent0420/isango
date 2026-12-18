@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'core/constants/app_routes.dart';
 import 'core/theme/app_theme.dart';
 import 'data/models/event.dart';
+import 'screens/admin/categories_screen.dart';
 import 'screens/auth/sign_in_screen.dart';
 import 'screens/auth/sign_up_screen.dart';
 import 'screens/auth/verify_email_screen.dart';
@@ -45,6 +46,7 @@ class IsangoApp extends StatelessWidget {
       AppRoutes.eventForm => EventFormScreen(
         existing: settings.arguments as Event?,
       ),
+      AppRoutes.categories => const CategoriesScreen(),
       _ => const MainShell(),
     };
     return MaterialPageRoute(builder: (_) => page, settings: settings);

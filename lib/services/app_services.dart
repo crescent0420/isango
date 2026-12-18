@@ -57,6 +57,17 @@ class AppServices {
 
   Future<Catalog>? _catalog;
 
+  /// Goes up each time the catalog changes; screens showing categories
+  /// listen to it (see CatalogBuilder) and load them again.
+  final catalogVersion = ValueNotifier<int>(0);
+
+  /// Forget the loaded catalog after an admin changes a category, so open
+  /// screens (feed filters, submit form) show the change.
+  void refreshCatalog() {
+    _catalog = null;
+    catalogVersion.value++;
+  }
+
   /// Categories and campuses, loaded once. A failed load is retried on the
   /// next call.
   Future<Catalog> catalog() {
