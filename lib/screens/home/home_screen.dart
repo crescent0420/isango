@@ -112,6 +112,7 @@ class _FeedState extends State<_Feed> {
         SizedBox(
           height: 56,
           child: ListView(
+            key: const Key('categoryChips'),
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.page,

@@ -10,11 +10,13 @@ MainShell  (route "/", first screen for everyone)
  ├─ Saved     saved events, upcoming then past      S1
  ├─ Submit    "Submit a new event" + My submissions U1-U4
  ├─ Review    pending events (admins only)          R1-R3
- └─ Settings  profile, reminders, sign out, about   P1, P2, A6
+ └─ Settings  profile, reminders, sign out, about,  P1, P2, A6
+              Manage categories (admins)          R5
 
 Pushed on top of the shell:
   /event        event details, Save, admin buttons  E4, S1, R2-R4
   /event-form   submit or edit a Pending event      U1, U3
+  /categories   add, rename, hide (admins only)     R5
   /login, /signup, /verify-email                    A1-A4
 ```
 

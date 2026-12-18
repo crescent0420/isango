@@ -69,7 +69,7 @@ Requirement IDs come from `docs/requirements.md`.
 | R1, R2 | Review queue, approve | `app_flow_test` (admin), e2e admin |
 | R3 | Reject needs a reason | `app_flow_test`, `event_repository_test`, rules tests |
 | R4 | Unpublish | `more_flows_test` (from details), `event_repository_test` |
-| R5 | Admin edits categories | Not built yet (done in the Firebase console for now) |
+| R5 | Admin adds, renames, hides categories | `categories_test` (rules for names and ids, add reaches the feed filters, rename and hide, students don't see it), rules tests |
 | P1 | Profile, change name | `more_flows_test` (Settings) |
 | P2 | Settings | `app_flow_test`, `more_flows_test` (guest view) |
 

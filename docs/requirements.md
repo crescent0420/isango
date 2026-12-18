@@ -56,7 +56,7 @@ Each feature has an ID so tests and PRs can refer to it.
 - **R1 Review queue** of Pending events, oldest first.
 - **R2 Approve** publishes the event. **R3 Reject** needs a reason, which the student sees.
 - **R4 Unpublish** an approved event (for example a cancelled event). It disappears from the feed but stays in the database.
-- **R5 Categories** can be added or renamed by an admin.
+- **R5 Categories** can be added, renamed or hidden by an admin (Settings, Manage categories). They are never deleted, because old events point at them.
 
 ### Settings and profile (P)
 - **P1** Profile shows name and email; the name can be changed.
