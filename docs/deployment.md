@@ -58,7 +58,10 @@ keytool -genkeypair -v -keystore isango-release.jks -alias isango \
 2. Merge the Step 7 pull request. The **Deploy** workflow runs: tests, web build, then hosting, rules and indexes.
 3. GitHub → Actions → Deploy → **Run workflow** with **seed** ticked: loads the categories and campuses.
 4. Sign up on the live site with your UR email and verify it.
-5. Run **Deploy** again with **admin_email** set to your email: your account becomes an admin.
+   If the verification email never arrives (university mail servers can drop mail from `firebaseapp.com`),
+   run **Deploy** with **verify_email** set to that address, then sign in again.
+5. Sign in once after verifying (this creates your profile), then run **Deploy** again with **admin_email**
+   set to your email: your account becomes an admin.
 6. Android: on GitHub, **Releases → Draft a new release**, type a new tag such as `v1.0.0`, and **Publish**. (Or push the tag from a terminal.) The **Android release** workflow builds the signed APK and attaches it to that release in about 10 minutes.
 
 ## Checking that it works
