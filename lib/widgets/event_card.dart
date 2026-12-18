@@ -45,6 +45,9 @@ class EventCard extends StatelessWidget {
                 posterUrl: event.posterUrl,
                 iconKey: catalog.iconKeyOf(event.categoryId),
                 height: 150,
+                // A wide banner: the middle of the poster, about 160 px
+                // tall on a phone and 300 px in the wide-screen column.
+                aspectRatio: 2.4,
                 borderRadius: 0,
                 decorative: true,
               ),

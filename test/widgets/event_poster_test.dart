@@ -37,4 +37,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('eventPosterPlaceholder')), findsOneWidget);
   });
+
+  testWidgets('aspect ratio: a poster grows with the width', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        const EventPoster(
+          posterUrl: 'https://example.com/poster.jpg',
+          iconKey: 'tech',
+          aspectRatio: 2,
+          fit: BoxFit.contain,
+        ),
+      ),
+    );
+    // 400 px wide (see _wrap), so 200 px tall instead of the 160 default.
+    expect(tester.getSize(find.byType(EventPoster)).height, 200);
+    final image = tester.widget<Image>(
+      find.byKey(const Key('eventPosterImage')),
+    );
+    expect(image.fit, BoxFit.contain);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('aspect ratio is ignored without a poster', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        const EventPoster(
+          posterUrl: null,
+          iconKey: 'tech',
+          height: 140,
+          aspectRatio: 2,
+        ),
+      ),
+    );
+    expect(tester.getSize(find.byType(EventPoster)).height, 140);
+  });
 }

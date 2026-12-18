@@ -57,7 +57,7 @@ Requirement IDs come from `docs/requirements.md`.
 | A7 | UR emails only | `sign_up_screen_test`, `user_and_email_test`, rules tests |
 | E1 | Feed: approved, upcoming, soonest first | `event_repository_test`, `app_flow_test` (guest), e2e guest |
 | E2, E3 | Filter and search | `event_repository_test`, `app_flow_test` |
-| E4 | Event details, posters | `app_flow_test`, `event_poster_test`, e2e guest (poster from a host with no CORS header) |
+| E4 | Event details, posters | `app_flow_test`, `event_poster_test`, e2e guest (poster from a host with no CORS header), e2e wide screen (sample events' posters) |
 | E5 | Empty, loading, error states | `more_flows_test` (empty Home, Saved, Review), `app_flow_test` (no matching events). Error states are not forced in tests yet |
 | S1 | Save, Saved tab (upcoming, then past) | `app_flow_test`, `more_flows_test` (Past section, unsave), e2e student |
 | S2 | Reminder 1 hour before | `services_test` (planReminders), `app_flow_test` (on/off, sign-out) |
@@ -97,5 +97,10 @@ npm run test:emulators                 # starts emulators, runs tests, stops the
 
 The test data is made fresh on every run by `e2e/global-setup.js`: it empties
 the emulators, loads `seed/categories.json` and `seed/campuses.json`, creates an
-admin with a random password for that run, and adds three events. No real
-Firebase project or password is used.
+admin with a random password for that run, and adds three events. The last test
+(`wide-screen.spec.js`) adds the sample events and checks the feed on a 1280 px
+window. No real Firebase project or password is used.
+
+The sample events themselves are checked in `rules-tests/seed.test.js`: same
+limits as the app, existing category, campus and poster file, Kigali start time.
+The wide-screen column is checked in `test/widgets/app_frame_test.dart`.
