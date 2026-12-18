@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The tabs at the bottom of the main shell. Admins get a Review tab.
 class IsangoBottomNavigation extends StatelessWidget {

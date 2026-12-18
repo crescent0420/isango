@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isango_app/screens/auth/sign_in_screen.dart';
 import 'package:isango_app/screens/submit/event_form_screen.dart';

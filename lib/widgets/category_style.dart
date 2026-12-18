@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Each category gets an icon and colour instead of a poster image
 /// (no Cloud Storage on the free plan, requirement 5).
