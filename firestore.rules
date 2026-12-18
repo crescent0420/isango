@@ -125,6 +125,10 @@ service cloud.firestore {
         && (data.registrationUrl == null
             || (isString(data.registrationUrl, 9, 300)
                 && data.registrationUrl.matches('^https://[^\\s]+$')))
+        // posterUrl is optional: events from before posters don't have it.
+        && (data.get('posterUrl', null) == null
+            || (isString(data.posterUrl, 9, 300)
+                && data.posterUrl.matches('^https://[^\\s]+$')))
         && exists(/databases/$(database)/documents/categories/$(data.categoryId))
         && get(/databases/$(database)/documents/categories/$(data.categoryId)).data.active == true
         && exists(/databases/$(database)/documents/campuses/$(data.campusId))
@@ -148,8 +152,8 @@ service cloud.firestore {
       allow create: if isMember()
         && request.resource.data.keys().hasOnly(['title', 'titleWords', 'description',
              'categoryId', 'campusId', 'venue', 'startAt', 'endAt', 'organizerName',
-             'registrationUrl', 'status', 'submittedBy', 'submitterName', 'reviewedBy',
-             'reviewedAt', 'rejectionReason', 'createdAt', 'updatedAt'])
+             'registrationUrl', 'posterUrl', 'status', 'submittedBy', 'submitterName',
+             'reviewedBy', 'reviewedAt', 'rejectionReason', 'createdAt', 'updatedAt'])
         && request.resource.data.keys().hasAll(['title', 'titleWords', 'description',
              'categoryId', 'campusId', 'venue', 'startAt', 'endAt', 'organizerName',
              'registrationUrl', 'status', 'submittedBy', 'submitterName', 'reviewedBy',
@@ -172,7 +176,8 @@ service cloud.firestore {
         && resource.data.status == 'pending'
         && request.resource.data.status == 'pending'
         && changedOnly(['title', 'titleWords', 'description', 'categoryId', 'campusId',
-             'venue', 'startAt', 'endAt', 'organizerName', 'registrationUrl', 'updatedAt'])
+             'venue', 'startAt', 'endAt', 'organizerName', 'registrationUrl', 'posterUrl',
+             'updatedAt'])
         && validEventFields(request.resource.data)
         && request.resource.data.updatedAt == request.time;
 

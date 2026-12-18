@@ -5,6 +5,7 @@
 // Playwright's getByRole() reads, the same way a screen reader does.
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { inflateSync } from 'node:zlib';
 import { expect } from '@playwright/test';
 
 /**
@@ -82,3 +83,22 @@ export async function eventually(check, timeout = 15_000) {
  * tests start and never written down, so there is no real secret in the repo.
  */
 export const randomTestPassword = () => randomBytes(12).toString('base64url');
+
+/**
+ * The colour [r, g, b] of one screen pixel. Flutter draws on a canvas, so
+ * a picture can't be found in the page's HTML; a 1x1 screenshot can.
+ * A 1x1 PNG has one row, so after unzipping, its bytes are simply:
+ * filter type, then red, green, blue (no neighbours to undo filters with).
+ */
+export async function pixelAt(page, x, y) {
+  const png = await page.screenshot({ clip: { x: Math.round(x), y: Math.round(y), width: 1, height: 1 } });
+  const chunks = [];
+  for (let i = 8; i < png.length; ) {
+    const length = png.readUInt32BE(i);
+    const type = png.toString('ascii', i + 4, i + 8);
+    if (type === 'IDAT') chunks.push(png.subarray(i + 8, i + 8 + length));
+    i += 12 + length;
+  }
+  const raw = inflateSync(Buffer.concat(chunks));
+  return [raw[1], raw[2], raw[3]];
+}

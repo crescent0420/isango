@@ -177,6 +177,13 @@ describe('Submit an event (U1, U4)', () => {
     await assertFails(submit(db, 's', 'student2', 'n9', newEvent('student2', { registrationUrl: 'http://x.com' })));
     await assertSucceeds(submit(db, 's', 'student2', 'n10', newEvent('student2', { registrationUrl: 'https://forms.example.com/a' })));
   });
+  test('poster link: optional, https only, at most 300 characters', async () => {
+    const db = as(env, 'student2');
+    await assertFails(submit(db, 's', 'student2', 'p1', newEvent('student2', { posterUrl: 'http://x.com/a.jpg' })));
+    await assertFails(submit(db, 's', 'student2', 'p2', newEvent('student2', { posterUrl: `https://x.com/${'a'.repeat(300)}` })));
+    await assertSucceeds(submit(db, 's', 'student2', 'p3', newEvent('student2', { posterUrl: 'https://i.imgur.com/a.jpg' })));
+    await assertSucceeds(submit(db, 's', 'student2', 'p4', newEvent('student2', { posterUrl: null })));
+  });
   test('inactive category or unknown campus is refused', async () => {
     const db = as(env, 'student2');
     await assertFails(submit(db, 's', 'student2', 'n11', newEvent('student2', { categoryId: 'old' })));
@@ -196,6 +203,14 @@ describe('Edit or withdraw own submission while Pending (U3)', () => {
   test('author edits the title of a pending event', async () => {
     await assertSucceeds(updateDoc(doc(as(env, 'student'), 'events/pending1'), {
       title: 'Career Fair 2027 (updated)', titleWords: ['career', 'fair', '2027', 'updated'], updatedAt: serverTimestamp(),
+    }));
+  });
+  test('author adds a poster to a pending event', async () => {
+    await assertSucceeds(updateDoc(doc(as(env, 'student'), 'events/pending1'), {
+      posterUrl: 'https://i.imgur.com/a.jpg', updatedAt: serverTimestamp(),
+    }));
+    await assertFails(updateDoc(doc(as(env, 'student'), 'events/pending1'), {
+      posterUrl: 'ftp://x.com/a.jpg', updatedAt: serverTimestamp(),
     }));
   });
   test('author withdraws with the counter going down', async () => {

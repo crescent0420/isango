@@ -13,6 +13,7 @@ class EventDraft {
     required this.endAt,
     required this.organizerName,
     this.registrationUrl,
+    this.posterUrl,
   });
 
   final String title;
@@ -24,6 +25,7 @@ class EventDraft {
   final DateTime endAt;
   final String organizerName;
   final String? registrationUrl;
+  final String? posterUrl;
 
   /// All problems with this draft, empty when it can be submitted.
   List<String> problems(DateTime now) => [
@@ -32,14 +34,20 @@ class EventDraft {
     EventRules.venue(venue),
     EventRules.organizerName(organizerName),
     EventRules.registrationUrl(registrationUrl),
+    EventRules.posterUrl(posterUrl),
     EventRules.times(startAt, endAt, now),
     if (categoryId.isEmpty) 'Pick a category',
     if (campusId.isEmpty) 'Pick a campus',
   ].whereType<String>().toList();
 
   /// The cleaned link: null when empty.
-  String? get cleanUrl {
-    final url = registrationUrl?.trim() ?? '';
+  String? get cleanUrl => _clean(registrationUrl);
+
+  /// The cleaned poster link: null when empty.
+  String? get cleanPosterUrl => _clean(posterUrl);
+
+  static String? _clean(String? value) {
+    final url = value?.trim() ?? '';
     return url.isEmpty ? null : url;
   }
 }

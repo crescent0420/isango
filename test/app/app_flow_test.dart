@@ -93,6 +93,22 @@ void main() {
       expect(find.text('Sign in to save'), findsOneWidget);
     });
 
+    testWidgets('an event with a poster shows it in the feed and details', (
+      tester,
+    ) async {
+      final app = await TestApp.start(tester);
+      await app.addEvent('a', posterUrl: 'https://example.com/poster.jpg');
+      await app.addEvent('b', title: 'Chess Night');
+      await tester.pumpAndSettle();
+
+      // Only the event with a poster gets one on its card.
+      expect(find.byKey(const Key('eventPosterImage')), findsOneWidget);
+
+      await tester.tap(find.text('Tech Talk on AI'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('eventPosterImage')), findsOneWidget);
+    });
+
     testWidgets('"Add to calendar" works without an account', (tester) async {
       final app = await TestApp.start(tester);
       await app.addEvent('a');
@@ -254,6 +270,13 @@ void main() {
       expect(find.text('Link must start with https://'), findsOneWidget);
 
       await fill(tester, 'fieldLink', '');
+      // No preview until the poster link is a valid https link.
+      await fill(tester, 'fieldPoster', 'poster.jpg');
+      await scrollToInForm(tester, save);
+      expect(find.byKey(const Key('posterPreview')), findsNothing);
+      await fill(tester, 'fieldPoster', 'https://example.com/poster.jpg');
+      await scrollToInForm(tester, save);
+      expect(find.byKey(const Key('posterPreview')), findsOneWidget);
       await scrollToInForm(tester, save);
       await tester.tap(save);
       await tester.pumpAndSettle();
@@ -264,6 +287,10 @@ void main() {
       final events = await app.db.collection('events').get();
       expect(events.docs.single.data()['status'], 'pending');
       expect(events.docs.single.data()['campusId'], 'huye');
+      expect(
+        events.docs.single.data()['posterUrl'],
+        'https://example.com/poster.jpg',
+      );
     });
 
     testWidgets('can withdraw a pending submission', (tester) async {

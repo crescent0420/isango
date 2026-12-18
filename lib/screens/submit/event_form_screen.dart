@@ -8,6 +8,7 @@ import '../../data/models/event_draft.dart';
 import '../../data/models/event_rules.dart';
 import '../../services/app_services.dart';
 import '../../widgets/catalog_builder.dart';
+import '../../widgets/event_poster.dart';
 import '../../widgets/member_gate.dart';
 import '../../widgets/message_view.dart';
 
@@ -59,6 +60,7 @@ class _EventFormState extends State<_EventForm> {
   late final _link = TextEditingController(
     text: widget.existing?.registrationUrl,
   );
+  late final _poster = TextEditingController(text: widget.existing?.posterUrl);
   late String? _categoryId = widget.existing?.categoryId;
   late String? _campusId = widget.existing?.campusId;
   late DateTime? _startAt = widget.existing?.startAt;
@@ -69,10 +71,23 @@ class _EventFormState extends State<_EventForm> {
 
   @override
   void dispose() {
-    for (final c in [_title, _description, _venue, _organizer, _link]) {
+    for (final c in [
+      _title,
+      _description,
+      _venue,
+      _organizer,
+      _link,
+      _poster,
+    ]) {
       c.dispose();
     }
     super.dispose();
+  }
+
+  /// The poster link to preview: only once it passes the link rule.
+  String? get _posterPreviewUrl {
+    final url = _poster.text.trim();
+    return url.isEmpty || EventRules.posterUrl(url) != null ? null : url;
   }
 
   /// Date picker, then time picker, both on the Kigali clock.
@@ -115,6 +130,7 @@ class _EventFormState extends State<_EventForm> {
       endAt: _endAt!,
       organizerName: _organizer.text,
       registrationUrl: _link.text,
+      posterUrl: _poster.text,
     );
     setState(() {
       _saving = true;
@@ -282,6 +298,29 @@ class _EventFormState extends State<_EventForm> {
             ),
             validator: EventRules.registrationUrl,
           ),
+          gap,
+          TextFormField(
+            key: const Key('fieldPoster'),
+            controller: _poster,
+            keyboardType: TextInputType.url,
+            decoration: const InputDecoration(
+              labelText: 'Poster image link (optional)',
+              hintText: 'https://',
+              helperText: 'A public link to a JPG or PNG image',
+            ),
+            validator: EventRules.posterUrl,
+            onChanged: (_) => setState(() {}),
+          ),
+          // Preview, so the author sees whether the link really is an image.
+          if (_posterPreviewUrl != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            EventPoster(
+              key: const Key('posterPreview'),
+              posterUrl: _posterPreviewUrl,
+              iconKey: '',
+              height: 140,
+            ),
+          ],
           const SizedBox(height: AppSpacing.lg),
           FilledButton(
             key: const Key('saveEventForm'),

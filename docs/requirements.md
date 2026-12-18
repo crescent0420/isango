@@ -47,7 +47,7 @@ Each feature has an ID so tests and PRs can refer to it.
 - **S3 Add to calendar (added by Crescent, 2026-12-17):** every published event has an "Add to calendar" button, also for guests. On Android and iPhone it opens the phone's own calendar app with the title, time, place and description filled in; the user saves it there. On the web it opens Google Calendar the same way. The app never reads the user's calendar.
 
 ### Submitting events (U)
-- **U1 Submit form:** title, category, campus, venue, start, end, description, organizer name, optional registration link. All fields are validated (end after start, start in the future, link must be https).
+- **U1 Submit form:** title, category, campus, venue, start, end, description, organizer name, optional registration link, optional poster image link (with a preview). All fields are validated (end after start, start in the future, links must be https).
 - **U2 My submissions** list with status: Pending, Approved (published), Rejected (with the admin's reason).
 - **U3** A student can edit or withdraw a submission **only while it is Pending**.
 - **U4** At most 5 pending submissions per student, to limit spam.
@@ -75,7 +75,7 @@ Each feature has an ID so tests and PRs can refer to it.
 - **Platforms:** Android and web (Flutter). **iPhone (decided by Crescent, 2026-12-17):** the same code supports iPhone and CI checks that it builds on a Mac; installing on a real iPhone or publishing to the App Store needs an Apple developer account and is not part of this version.
 - **Cost:** must stay on Firebase's free **Spark** plan. Because of that:
   - **No Cloud Functions** (they need the paid Blaze plan). All rules live in Firestore security rules.
-  - **No image upload** (Cloud Storage now needs the Blaze plan). Each event shows an illustration for its category instead of a poster.
+  - **No image upload** (Cloud Storage now needs the Blaze plan). An event can link to a poster hosted elsewhere (added after v1.0.1); without one, it shows an illustration for its category.
   - **No server push notifications** (sending them needs a server). Reminders are local notifications on the phone (S2).
 - **Security:** no secrets in the repo. Firebase web config is public by design; protection comes from security rules, which get their own tests (Step 6).
 - **Accessibility:** text scales with the phone's font size, tap targets at least 48 px, colour contrast at least 4.5:1, screen reader labels on icon buttons.

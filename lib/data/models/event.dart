@@ -13,6 +13,7 @@ class Event {
     required this.endAt,
     required this.organizerName,
     required this.registrationUrl,
+    this.posterUrl,
     required this.status,
     required this.submittedBy,
     required this.submitterName,
@@ -33,6 +34,10 @@ class Event {
   final DateTime endAt;
   final String organizerName;
   final String? registrationUrl;
+
+  /// Link to a poster image (optional). Events made before posters
+  /// existed have no such field, so it is read as null.
+  final String? posterUrl;
   final EventStatus status;
 
   /// uid of the user who submitted the event.
@@ -66,6 +71,7 @@ class Event {
       endAt: map['endAt'] as DateTime,
       organizerName: map['organizerName'] as String,
       registrationUrl: map['registrationUrl'] as String?,
+      posterUrl: map['posterUrl'] as String?,
       status: EventStatus.fromValue(map['status'] as String),
       submittedBy: map['submittedBy'] as String,
       submitterName: map['submitterName'] as String,
@@ -90,6 +96,7 @@ class Event {
     'endAt': endAt,
     'organizerName': organizerName,
     'registrationUrl': registrationUrl,
+    'posterUrl': posterUrl,
     'status': status.value,
     'submittedBy': submittedBy,
     'submitterName': submitterName,
