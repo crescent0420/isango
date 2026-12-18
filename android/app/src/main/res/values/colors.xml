@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AppColors.logisticsNavy: the splash screen and icon background. -->
+    <color name="splash_navy">#00236F</color>
+</resources>

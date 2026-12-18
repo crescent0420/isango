@@ -55,6 +55,9 @@ class EventCard extends StatelessWidget {
     );
   }
 
+  CategoryStyle get _style =>
+      CategoryStyle.of(catalog.iconKeyOf(event.categoryId));
+
   Widget _body() {
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -64,18 +67,25 @@ class EventCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CategoryBadge(iconKey: catalog.iconKeyOf(event.categoryId)),
+              _DateBadge(event: event, style: _style),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      catalog.categoryName(event.categoryId).toUpperCase(),
-                      style: AppTextStyles.label.copyWith(
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.6,
-                      ),
+                    Row(
+                      children: [
+                        Icon(_style.icon, size: 14, color: _style.color),
+                        const SizedBox(width: AppSpacing.xxs),
+                        Text(
+                          catalog.categoryName(event.categoryId).toUpperCase(),
+                          style: AppTextStyles.label.copyWith(
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.6,
+                            color: _style.color,
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 2),
                     Text(event.title, style: AppTextStyles.title),
@@ -122,6 +132,51 @@ class _IconLine extends StatelessWidget {
           const SizedBox(width: AppSpacing.xxs),
           Expanded(child: Text(text, style: AppTextStyles.bodyMuted)),
         ],
+      ),
+    );
+  }
+}
+
+/// A small calendar page: day and month of the start, in the category's
+/// colour. Screen readers skip it; the time line below says the full date.
+class _DateBadge extends StatelessWidget {
+  const _DateBadge({required this.event, required this.style});
+
+  final Event event;
+  final CategoryStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final date = dateBadge(event.startAt);
+    return ExcludeSemantics(
+      child: Container(
+        width: 52,
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+        decoration: BoxDecoration(
+          color: style.color.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          children: [
+            Text(
+              date.day,
+              style: AppTextStyles.title.copyWith(
+                fontSize: 20,
+                height: 1.1,
+                fontWeight: FontWeight.w700,
+                color: style.color,
+              ),
+            ),
+            Text(
+              date.month,
+              style: AppTextStyles.label.copyWith(
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.8,
+                color: style.color,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

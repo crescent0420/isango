@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_routes.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/kigali_time.dart';
 import '../../data/models/event.dart';
 import '../../services/app_services.dart';
@@ -22,7 +23,11 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Isango')),
+      appBar: AppBar(
+        centerTitle: false,
+        toolbarHeight: 64,
+        title: const _Brand(),
+      ),
       body: CatalogBuilder(builder: (context, catalog) => _Feed(catalog)),
     );
   }
@@ -109,8 +114,9 @@ class _FeedState extends State<_Feed> {
             ),
           ),
         ),
+        // Tall enough for 48-pixel tap targets around each chip.
         SizedBox(
-          height: 56,
+          height: 64,
           child: ListView(
             key: const Key('categoryChips'),
             scrollDirection: Axis.horizontal,
@@ -127,6 +133,7 @@ class _FeedState extends State<_Feed> {
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.xs),
                   child: ChoiceChip(
+                    materialTapTargetSize: MaterialTapTargetSize.padded,
                     label: Text(label),
                     selected: _range == range,
                     onSelected: (_) => _update(() => _range = range),
@@ -137,6 +144,7 @@ class _FeedState extends State<_Feed> {
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.xs),
                   child: FilterChip(
+                    materialTapTargetSize: MaterialTapTargetSize.padded,
                     label: Text(category.name),
                     selected: _categoryId == category.id,
                     onSelected: (on) =>
@@ -200,6 +208,58 @@ class _FeedState extends State<_Feed> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The app bar title on Home: the doorway mark and the name.
+/// ("Isango" is Kinyarwanda for gate or doorway.)
+class _Brand extends StatelessWidget {
+  const _Brand();
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      header: true,
+      label: 'Isango, campus events',
+      child: ExcludeSemantics(
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Image.asset(
+                'assets/brand/mark.png',
+                width: 36,
+                height: 36,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Isango',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.headline.copyWith(
+                      fontSize: 20,
+                      height: 1.2,
+                    ),
+                  ),
+                  const Text(
+                    'Campus events · University of Rwanda',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.label,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

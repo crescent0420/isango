@@ -181,10 +181,9 @@ class _SignInScreenState extends State<SignInScreen> {
               trailing: TextButton(
                 key: const Key('forgotPassword'),
                 onPressed: _isSubmitting ? null : _onForgotPassword,
+                // 48x48 minimum, so it is easy to tap (accessibility test).
                 style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: const Size(0, 0),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  minimumSize: const Size(48, 48),
                   foregroundColor: AppColors.commandBlue,
                 ),
                 child: const Text(
@@ -203,6 +202,9 @@ class _SignInScreenState extends State<SignInScreen> {
                   hintText: '••••••••',
                   prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
+                    tooltip: _obscurePassword
+                        ? 'Show password'
+                        : 'Hide password',
                     icon: Icon(
                       _obscurePassword
                           ? Icons.visibility_off_outlined

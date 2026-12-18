@@ -60,3 +60,9 @@ String formatRange(DateTime start, DateTime end) {
       : '${formatDate(start)}, ${formatTime(start)} - '
             '${formatDate(end)}, ${formatTime(end)}';
 }
+
+/// The parts of a calendar badge, e.g. (day: "20", month: "JAN").
+({String day, String month}) dateBadge(DateTime moment) {
+  final k = toKigali(moment);
+  return (day: '${k.day}', month: _months[k.month - 1].toUpperCase());
+}
