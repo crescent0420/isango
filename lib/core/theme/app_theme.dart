@@ -16,6 +16,7 @@ class AppTheme {
     );
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'Poppins',
       scaffoldBackgroundColor: AppColors.mistBackground,
       colorScheme: colorScheme,
       appBarTheme: const AppBarTheme(
@@ -23,6 +24,7 @@ class AppTheme {
         foregroundColor: AppColors.logisticsNavy,
         elevation: 0,
         centerTitle: true,
+        scrolledUnderElevation: 0,
         titleTextStyle: AppTextStyles.title,
       ),
       cardTheme: CardThemeData(

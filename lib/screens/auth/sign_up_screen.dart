@@ -129,6 +129,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         scrolledUnderElevation: 0.5,
         shadowColor: Colors.black.withValues(alpha: 0.05),
         leading: IconButton(
+          tooltip: 'Back',
           icon: const Icon(Icons.arrow_back, color: AppColors.logisticsNavy),
           onPressed: () => Navigator.canPop(context)
               ? Navigator.pop(context)
@@ -226,8 +227,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     label: 'Password',
                     icon: Icons.lock_outline,
                     trailingIcon: IconButton(
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
+                      tooltip: _obscurePassword
+                          ? 'Show password'
+                          : 'Hide password',
                       icon: Icon(
                         _obscurePassword
                             ? Icons.visibility_off_outlined
@@ -259,8 +261,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     label: 'Confirm Password',
                     icon: Icons.lock_reset_outlined,
                     trailingIcon: IconButton(
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
+                      tooltip: _obscureConfirm
+                          ? 'Show password'
+                          : 'Hide password',
                       icon: Icon(
                         _obscureConfirm
                             ? Icons.visibility_off_outlined
