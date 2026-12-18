@@ -53,6 +53,15 @@ android {
         }
     }
 
+    // A release build normally runs "lint vital" checks on every plugin too.
+    // That step crashes inside Android's lint tool on firebase_core
+    // (NoSuchMethodError in lint's Java parser: a tool bug, not our code),
+    // which stopped the v1.0.0 APK build. Debug builds never run it.
+    // `flutter analyze` and the tests still check our own code in CI.
+    lint {
+        checkReleaseBuilds = false
+    }
+
     buildTypes {
         release {
             signingConfig = if (keystorePropertiesFile.exists()) {
