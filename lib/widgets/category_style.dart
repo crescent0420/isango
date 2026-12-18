@@ -18,6 +18,9 @@ class CategoryStyle {
     'tech': CategoryStyle(Icons.memory_outlined, Color(0xFF00467F)),
   };
 
+  /// The icons an admin can pick for a category (R5).
+  static List<String> get iconKeys => _styles.keys.toList();
+
   static CategoryStyle of(String iconKey) =>
       _styles[iconKey] ??
       const CategoryStyle(Icons.event_outlined, Color(0xFF00236F));

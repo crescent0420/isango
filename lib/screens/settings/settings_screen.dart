@@ -71,6 +71,20 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
           ],
+          if (session.isAdmin) ...[
+            const SizedBox(height: AppSpacing.md),
+            Card(
+              margin: EdgeInsets.zero,
+              child: ListTile(
+                key: const Key('manageCategories'),
+                leading: const Icon(Icons.category_outlined),
+                title: const Text('Manage categories'),
+                subtitle: const Text('Add, rename or hide (admins only)'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.pushNamed(context, AppRoutes.categories),
+              ),
+            ),
+          ],
           if (session.isSignedIn) ...[
             const SizedBox(height: AppSpacing.md),
             Card(

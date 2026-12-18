@@ -15,11 +15,28 @@ class CatalogBuilder extends StatefulWidget {
 
 class _CatalogBuilderState extends State<CatalogBuilder> {
   late Future<Catalog> _future;
+  ValueNotifier<int>? _version;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _future = context.services.catalog();
+    final version = context.services.catalogVersion;
+    if (version != _version) {
+      _version?.removeListener(_reload);
+      _version = version..addListener(_reload);
+    }
+  }
+
+  /// An admin changed a category: load the catalog again.
+  void _reload() => setState(() {
+    _future = context.services.catalog();
+  });
+
+  @override
+  void dispose() {
+    _version?.removeListener(_reload);
+    super.dispose();
   }
 
   @override
@@ -28,10 +45,7 @@ class _CatalogBuilderState extends State<CatalogBuilder> {
       future: _future,
       builder: (context, snap) {
         if (snap.hasError) {
-          return MessageView.error(
-            snap.error!,
-            onRetry: () => setState(() => _future = context.services.catalog()),
-          );
+          return MessageView.error(snap.error!, onRetry: _reload);
         }
         if (!snap.hasData) return const LoadingView();
         return widget.builder(context, snap.data!);
