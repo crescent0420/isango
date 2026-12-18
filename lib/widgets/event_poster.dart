@@ -13,12 +13,23 @@ class EventPoster extends StatelessWidget {
     this.height = 160,
     this.borderRadius = 16,
     this.decorative = false,
+    this.aspectRatio,
+    this.fit = BoxFit.cover,
   });
 
   final String? posterUrl;
   final String iconKey;
   final double height;
   final double borderRadius;
+
+  /// When set and there is a poster, the picture is this shape
+  /// (width / height) instead of [height] tall, so on a wide screen it
+  /// grows with the width instead of showing a thin strip of it.
+  final double? aspectRatio;
+
+  /// How the poster fills its box: `cover` crops it (cards), `contain`
+  /// shows all of it, for example a tall flyer (details page).
+  final BoxFit fit;
 
   /// True on list cards: screen readers then skip the picture, so the whole
   /// card stays one button named by its text. (Found by the e2e test: with
@@ -31,15 +42,13 @@ class EventPoster extends StatelessWidget {
     final placeholder = _Placeholder(iconKey: iconKey, height: height);
     final poster = ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
-      child: SizedBox(
-        height: height,
-        width: double.infinity,
-        child: url == null
+      child: _sized(
+        url == null
             ? placeholder
             : Image.network(
                 url,
                 key: const Key('eventPosterImage'),
-                fit: BoxFit.cover,
+                fit: fit,
                 semanticLabel: 'Event poster',
                 // On the web, most image hosts don't allow other sites to
                 // read the image bytes (CORS). `fallback` then shows the
@@ -52,6 +61,17 @@ class EventPoster extends StatelessWidget {
       ),
     );
     return decorative ? ExcludeSemantics(child: poster) : poster;
+  }
+
+  Widget _sized(Widget child) {
+    final ratio = aspectRatio;
+    if (posterUrl != null && ratio != null) {
+      return ColoredBox(
+        color: CategoryStyle.of(iconKey).color.withValues(alpha: 0.08),
+        child: AspectRatio(aspectRatio: ratio, child: child),
+      );
+    }
+    return SizedBox(height: height, width: double.infinity, child: child);
   }
 }
 

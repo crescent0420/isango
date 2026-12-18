@@ -58,6 +58,7 @@ No state-management package was added: Flutter's own `InheritedNotifier`, `Strea
 - **Accessibility:** buttons are real buttons (the old "Sign Up" text link was a `GestureDetector`, invisible to screen readers), icon buttons have tooltips, and the sign-in labels wrap at large font sizes instead of overflowing.
 - **Material import:** Flutter 3.47 moved the Material widgets out of the SDK into the `material_ui` package, and `package:flutter/material.dart` is now deprecated. Every file imports `package:material_ui/material_ui.dart` instead, so `flutter analyze` reports no issues.
 - **Shared form pieces:** the sign-in and sign-up screens use the same field label (`FieldLabel`) and error box (`FormErrorBanner`) from `lib/screens/auth/widgets/form_parts.dart`, so a style change happens in one place.
+- **Wide screens:** `AppFrame` (`lib/widgets/app_frame.dart`, used in `MaterialApp.builder`) keeps the app in a centred 760 px column on a laptop; phones are unchanged. Posters keep their shape (`aspectRatio`): a 2.4:1 banner on cards, the whole poster on the details page.
 
 ## 5. Running against Firebase
 

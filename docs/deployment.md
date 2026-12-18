@@ -62,11 +62,15 @@ keytool -genkeypair -v -keystore isango-release.jks -alias isango \
    run **Deploy** with **verify_email** set to that address, then sign in again.
 5. Sign in once after verifying (this creates your profile), then run **Deploy** again with **admin_email**
    set to your email: your account becomes an admin.
-6. Android: on GitHub, **Releases → Draft a new release**, type a new tag such as `v1.0.0`, and **Publish**. (Or push the tag from a terminal.) The **Android release** workflow builds the signed APK and attaches it to that release in about 10 minutes.
+6. Optional, for demos: run **Deploy** with **sample_events** ticked. It adds 6 approved sample events
+   (`seed/sample-events.json`) starting 3 to 15 days later, each with a poster from `web/posters/`
+   (drawn by `tool/make_posters.py`). Every description ends with "Sample event added to show how
+   Isango works." Run it again later to move the dates forward; it overwrites the same 6 events.
+7. Android: on GitHub, **Releases → Draft a new release**, type a new tag such as `v1.0.0`, and **Publish**. (Or push the tag from a terminal.) The **Android release** workflow builds the signed APK and attaches it to that release in about 10 minutes.
 
 ## Checking that it works
 
-- Open https://isango-app-3d075.web.app as a guest: the feed loads (empty until events are approved).
+- Open https://isango-app-3d075.web.app as a guest: the feed loads (empty until events are approved, or after **sample_events**).
 - Sign up, verify, save an event, submit one; as admin, approve it; it appears in the feed.
 - Install the APK on an Android phone and repeat; turn on reminders and use "Add to calendar".
 

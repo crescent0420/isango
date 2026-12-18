@@ -10,12 +10,16 @@ on:
   push:
     branches: [main]
   # Run by hand from the Actions tab. The inputs are one-off jobs:
-  # loading the starting data, confirming an email address, and making
-  # an account an admin.
+  # loading the starting data, adding sample events, confirming an email
+  # address, and making an account an admin.
   workflow_dispatch:
     inputs:
       seed:
         description: Load seed/ (categories, campuses, config) into the live database
+        type: boolean
+        default: false
+      sample_events:
+        description: Add (or move forward) the 6 sample events with posters
         type: boolean
         default: false
       verify_email:
@@ -85,6 +89,12 @@ jobs:
         if: inputs.seed
         working-directory: rules-tests
         run: node seed.js isango-app-3d075
+
+      # After the hosting deploy, so the poster files are already online.
+      - name: Add sample events
+        if: inputs.sample_events
+        working-directory: rules-tests
+        run: node sample-events.js isango-app-3d075
 
       - name: Mark an email as verified
         if: inputs.verify_email != ''

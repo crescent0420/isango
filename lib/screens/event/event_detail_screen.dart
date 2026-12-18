@@ -94,7 +94,10 @@ class _Details extends StatelessWidget {
         EventPoster(
           posterUrl: event.posterUrl,
           iconKey: iconKey,
-          height: event.posterUrl == null ? 140 : 220,
+          height: 140,
+          // The whole poster, landscape or a tall flyer.
+          aspectRatio: 1200 / 630,
+          fit: BoxFit.contain,
         ),
         const SizedBox(height: AppSpacing.md),
         Text(

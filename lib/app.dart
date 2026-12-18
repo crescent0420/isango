@@ -11,6 +11,7 @@ import 'screens/event/event_detail_screen.dart';
 import 'screens/shell/main_shell.dart';
 import 'screens/submit/event_form_screen.dart';
 import 'services/app_services.dart';
+import 'widgets/app_frame.dart';
 
 class IsangoApp extends StatelessWidget {
   const IsangoApp({super.key, required this.services});
@@ -30,6 +31,8 @@ class IsangoApp extends StatelessWidget {
         // on purpose and sign-in is pushed on top only when needed.
         initialRoute: AppRoutes.home,
         onGenerateRoute: _route,
+        // A centred column on wide screens (see AppFrame).
+        builder: (context, child) => AppFrame(child: child!),
       ),
     );
   }

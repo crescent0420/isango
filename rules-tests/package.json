@@ -1,7 +1,7 @@
 {
   "name": "isango-rules-tests",
   "version": "1.0.0",
-  "description": "Firestore security-rules tests and the Firebase developer scripts (seed, set-role, verify-email), run against the emulators",
+  "description": "Firestore security-rules tests and the Firebase developer scripts (seed, sample-events, set-role, verify-email), run against the emulators",
   "scripts": {
     "test": "firebase emulators:exec --config ../firebase.json --only auth,firestore --project demo-isango \"vitest run\"",
     "test:watch": "vitest",
@@ -10,7 +10,8 @@
     "seed:local": "node seed.js demo-isango --emulator",
     "seed:emulator": "firebase emulators:exec --config ../firebase.json --only firestore --project demo-isango \"node seed.js demo-isango\"",
     "role:local": "node set-role.js demo-isango --emulator",
-    "verify:local": "node verify-email.js demo-isango --emulator"
+    "verify:local": "node verify-email.js demo-isango --emulator",
+    "samples:local": "node sample-events.js demo-isango --emulator"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",
