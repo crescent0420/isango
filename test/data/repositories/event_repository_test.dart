@@ -50,21 +50,28 @@ void main() {
       expect(user['counterEventId'], event.id);
     });
 
-    test('sends exactly the 18 fields the security rules require', () async {
+    test('sends the fields the security rules require and allow', () async {
       final event = await submitOne();
       final raw = (await db.collection('events').doc(event.id).get()).data()!;
 
-      // Read the list from firestore.rules so the two can never drift apart.
+      // Read both lists from firestore.rules so the two can never drift
+      // apart. hasAll = must be sent; hasOnly = may be sent. posterUrl is
+      // the one optional field, so phones on an older version still work.
       final rules = File('firestore.rules').readAsStringSync();
-      final list = RegExp(
-        r"keys\(\)\.hasAll\(\[('title'[^\]]*)\]\)",
-      ).firstMatch(rules)!.group(1)!;
-      final required = RegExp(
-        r"'(\w+)'",
-      ).allMatches(list).map((m) => m.group(1)!).toSet();
+      Set<String> keysIn(String call) {
+        final list = RegExp(
+          'keys\\(\\)\\.$call\\(\\[(\'title\'[^\\]]*)\\]\\)',
+        ).firstMatch(rules)!.group(1)!;
+        return RegExp(
+          r"'(\w+)'",
+        ).allMatches(list).map((m) => m.group(1)!).toSet();
+      }
 
+      final required = keysIn('hasAll');
+      final allowed = keysIn('hasOnly');
       expect(required, hasLength(18));
-      expect(raw.keys.toSet(), required);
+      expect(allowed.difference(required), {'posterUrl'});
+      expect(raw.keys.toSet(), allowed);
     });
 
     test('refuses a sixth pending event', () async {

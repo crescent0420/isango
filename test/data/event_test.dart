@@ -75,6 +75,14 @@ void main() {
       );
     });
 
+    test('poster link follows the same rule as the registration link', () {
+      expect(EventRules.posterUrl(null), isNull);
+      expect(EventRules.posterUrl(''), isNull);
+      expect(EventRules.posterUrl('https://i.imgur.com/poster.jpg'), isNull);
+      expect(EventRules.posterUrl('http://i.imgur.com/poster.jpg'), isNotNull);
+      expect(EventRules.posterUrl('poster.jpg'), isNotNull);
+    });
+
     test('start in the future, end after start', () {
       final start = now.add(const Duration(days: 1));
       expect(

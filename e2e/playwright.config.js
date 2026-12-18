@@ -31,10 +31,19 @@ export default defineConfig({
       ? { executablePath: process.env.PW_CHROMIUM_PATH }
       : {},
   },
-  webServer: {
-    // A plain static server for the Flutter web build.
-    command: 'python3 -m http.server 8000 --bind 127.0.0.1 --directory ../build/web',
-    url: 'http://127.0.0.1:8000',
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: [
+    {
+      // A plain static server for the Flutter web build.
+      command: 'python3 -m http.server 8000 --bind 127.0.0.1 --directory ../build/web',
+      url: 'http://127.0.0.1:8000',
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      // A second site for event posters. Another port is another origin,
+      // and python's server sends no CORS header, like most image hosts.
+      command: 'python3 -m http.server 8001 --bind 127.0.0.1 --directory posters',
+      url: 'http://127.0.0.1:8001/football.png',
+      reuseExistingServer: !process.env.CI,
+    },
+  ],
 });

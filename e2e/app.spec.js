@@ -9,6 +9,7 @@ import {
   eventually,
   openApp,
   openTab,
+  pixelAt,
   randomTestPassword,
   typeInto,
 } from './helpers.js';
@@ -44,11 +45,29 @@ const student = {
 };
 const newEventTitle = 'Robotics Club Open Day';
 
+// Served by a second local server (port 8001, see playwright.config.js).
+// It is another origin and sends no CORS header, like most image hosts.
+const posterUrl = 'http://127.0.0.1:8001/football.png';
+
 test('a guest sees approved events only, and can open one (E1, E4)', async ({ page }) => {
   await openApp(page);
   await expect(button(page, 'AI and Machine Learning Talk')).toBeVisible();
   await expect(button(page, 'Inter-Campus Football Final')).toBeVisible();
   await expect(page.getByText('Kinyarwanda Poetry Night')).toHaveCount(0);
+
+  // The football event's poster shows even though its host sends no CORS
+  // header. First prove the browser really refuses to share its bytes...
+  const blocked = await page.evaluate((url) =>
+    fetch(url).then(() => 'readable', () => 'blocked'), posterUrl);
+  expect(blocked).toBe('blocked');
+  // ...then check the card shows the red poster, not the category panel.
+  const card = await button(page, 'Inter-Campus Football Final').boundingBox();
+  await expect
+    .poll(async () => {
+      const [r, g, b] = await pixelAt(page, card.x + card.width / 2, card.y + 40);
+      return r > 150 && g < 80 && b < 80;
+    })
+    .toBe(true);
 
   await button(page, 'AI and Machine Learning Talk').click();
   await expect(button(page, 'Sign in to save')).toBeVisible();

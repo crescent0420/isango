@@ -132,6 +132,7 @@ class TestApp {
     String categoryId = 'tech',
     DateTime? startAt,
     String submittedBy = 'someone',
+    String? posterUrl,
   }) {
     final start = startAt ?? DateTime.utc(2026, 12, 20, 12);
     return db.collection('events').doc(id).set({
@@ -145,6 +146,7 @@ class TestApp {
       'endAt': Timestamp.fromDate(start.add(const Duration(hours: 2))),
       'organizerName': 'UR Tech Club',
       'registrationUrl': null,
+      'posterUrl': ?posterUrl,
       'status': status,
       'submittedBy': submittedBy,
       'submitterName': 'Student Two',

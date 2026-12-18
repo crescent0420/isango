@@ -57,12 +57,12 @@ Requirement IDs come from `docs/requirements.md`.
 | A7 | UR emails only | `sign_up_screen_test`, `user_and_email_test`, rules tests |
 | E1 | Feed: approved, upcoming, soonest first | `event_repository_test`, `app_flow_test` (guest), e2e guest |
 | E2, E3 | Filter and search | `event_repository_test`, `app_flow_test` |
-| E4 | Event details | `app_flow_test`, e2e guest |
+| E4 | Event details, posters | `app_flow_test`, `event_poster_test`, e2e guest (poster from a host with no CORS header) |
 | E5 | Empty, loading, error states | `more_flows_test` (empty Home, Saved, Review), `app_flow_test` (no matching events). Error states are not forced in tests yet |
 | S1 | Save, Saved tab (upcoming, then past) | `app_flow_test`, `more_flows_test` (Past section, unsave), e2e student |
 | S2 | Reminder 1 hour before | `services_test` (planReminders), `app_flow_test` (on/off, sign-out) |
 | S3 | Add to calendar | `services_test` (Google link), `app_flow_test` (guest) |
-| U1 | Submit form and validation | `event_test` (EventRules), `app_flow_test`, e2e student |
+| U1 | Submit form and validation (incl. poster link + preview) | `event_test` (EventRules), `app_flow_test`, `event_poster_test`, rules tests, e2e student |
 | U2 | My submissions with status | `app_flow_test`, e2e student |
 | U3 | Edit or withdraw only while Pending | `more_flows_test` (edit), `app_flow_test` (withdraw), `event_repository_test`, rules tests |
 | U4 | At most 5 pending | `event_repository_test`, rules tests |

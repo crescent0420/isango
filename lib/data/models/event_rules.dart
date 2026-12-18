@@ -24,7 +24,14 @@ class EventRules {
       _length(value, organizerMin, organizerMax, 'Organizer name');
 
   /// Optional: empty is fine, otherwise it must be an https link.
-  static String? registrationUrl(String? value) {
+  static String? registrationUrl(String? value) => _httpsLink(value);
+
+  /// Optional poster image: the same rule as the registration link.
+  /// (Uploading files needs Firebase Storage, which the free plan lacks,
+  /// so a poster is a link to an image hosted elsewhere.)
+  static String? posterUrl(String? value) => _httpsLink(value);
+
+  static String? _httpsLink(String? value) {
     final url = value?.trim() ?? '';
     if (url.isEmpty) return null;
     if (url.length > urlMax) return 'Link must be at most $urlMax characters';

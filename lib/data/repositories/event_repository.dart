@@ -200,6 +200,7 @@ class EventRepository {
     'endAt': draft.endAt.toUtc(),
     'organizerName': draft.organizerName.trim(),
     'registrationUrl': draft.cleanUrl,
+    'posterUrl': draft.cleanPosterUrl,
   });
 
   void _check(List<String> problems) {

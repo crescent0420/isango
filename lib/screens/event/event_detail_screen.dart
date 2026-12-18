@@ -11,7 +11,7 @@ import '../../data/models/event_status.dart';
 import '../../services/app_services.dart';
 import '../../services/calendar.dart';
 import '../../widgets/catalog_builder.dart';
-import '../../widgets/category_style.dart';
+import '../../widgets/event_poster.dart';
 import '../../widgets/message_view.dart';
 import '../../widgets/review_actions.dart';
 import '../../widgets/status_chip.dart';
@@ -91,13 +91,10 @@ class _Details extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.page),
       children: [
-        Container(
-          height: 140,
-          decoration: BoxDecoration(
-            color: CategoryStyle.of(iconKey).color.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Center(child: CategoryBadge(iconKey: iconKey, size: 80)),
+        EventPoster(
+          posterUrl: event.posterUrl,
+          iconKey: iconKey,
+          height: event.posterUrl == null ? 140 : 220,
         ),
         const SizedBox(height: AppSpacing.md),
         Text(

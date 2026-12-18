@@ -51,7 +51,7 @@ No state-management package was added: Flutter's own `InheritedNotifier`, `Strea
 - **Times:** stored in UTC, shown in Kigali time (UTC+2, no daylight saving) by `lib/core/utils/kigali_time.dart`. The form's date and time pickers work on the Kigali clock.
 - **Search:** Firestore allows one `array-contains` per query and there is no index for category + word together, so the first word goes to Firestore and the other words (and the category, while searching) are checked on the phone.
 - **Server timestamps:** right after a write, Firestore shows the change from the phone's cache before the server time exists. `fromFirestore` uses the phone's clock until then, so screens never crash on a missing date.
-- **Images:** no uploads on the free plan, so each category has an icon and colour (`CategoryStyle`).
+- **Images:** no uploads on the free plan, so each category has an icon and colour (`CategoryStyle`). An event can link to a poster (`EventPoster`), shown on its card and details page; if the link fails, the category panel shows instead. On the web, `WebHtmlElementStrategy.fallback` shows posters from hosts that send no CORS header.
 - **Registration link:** opened with the `url_launcher` package (the standard Flutter way to open a link in the browser).
 - **Accessibility:** buttons are real buttons (the old "Sign Up" text link was a `GestureDetector`, invisible to screen readers), icon buttons have tooltips, and the sign-in labels wrap at large font sizes instead of overflowing.
 

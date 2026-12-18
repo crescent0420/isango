@@ -93,8 +93,13 @@ export default async function globalSetup() {
   // 4. Events: two approved, one pending (guests must not see it).
   await db.collection('events').doc('ai-talk')
     .set(event('AI and Machine Learning Talk', 'tech', 'nyarugenge', 2, 14, 'approved', 'seed'));
-  await db.collection('events').doc('football')
-    .set(event('Inter-Campus Football Final', 'sports', 'huye', 5, 15, 'approved', 'seed'));
+  await db.collection('events').doc('football').set({
+    ...event('Inter-Campus Football Final', 'sports', 'huye', 5, 15, 'approved', 'seed'),
+    // A red 8x8 image from e2e/posters, served from another origin with no
+    // CORS header (see playwright.config.js). Written with the Admin SDK, so
+    // the rules' https-only check doesn't apply to this local test link.
+    posterUrl: 'http://127.0.0.1:8001/football.png',
+  });
   await db.collection('events').doc('poetry')
     .set(event('Kinyarwanda Poetry Night', 'culture', 'remera', 4, 18, 'pending', 'seed'));
 

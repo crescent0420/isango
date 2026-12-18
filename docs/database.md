@@ -49,6 +49,7 @@ erDiagram
         timestamp endAt
         string organizerName
         string registrationUrl "optional"
+        string posterUrl "optional"
         string status
         string submittedBy FK
         string submitterName
@@ -111,6 +112,7 @@ All times are stored as Firestore timestamps (UTC) and shown in Kigali time (UTC
 | `endAt` | timestamp | after `startAt` |
 | `organizerName` | string | 2 to 80 characters |
 | `registrationUrl` | string or null | empty, or an `https://` link up to 300 characters |
+| `posterUrl` | string, null or missing | optional poster image: an `https://` link up to 300 characters. Events from before posters have no such field, and phones on an older app version don't send it, so the rules allow it to be missing |
 | `status` | string | `pending`, `approved`, `rejected`, `withdrawn`, `unpublished`; `pending` on create; moves only as in requirements rule 2 |
 | `submittedBy` | string | the author's uid; never changes |
 | `submitterName` | string | copied from the author's `fullName` |
