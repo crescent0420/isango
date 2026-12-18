@@ -52,6 +52,14 @@ keytool -genkeypair -v -keystore isango-release.jks -alias isango \
 [Convert]::ToBase64String([IO.File]::ReadAllBytes("isango-release.jks")) | Set-Clipboard
 ```
 
+## Browser caching
+
+Flutter's `main.dart.js` and `flutter_bootstrap.js` keep the same names in every build.
+Firebase Hosting lets browsers keep files for an hour by default, so a returning visitor
+could see the old app for up to an hour after a deploy. `firebase.json` sends
+`Cache-Control: no-cache` for `.js` and `.json` files (and `index.html`): the browser still
+keeps them, but asks the server first whether they changed, so a new deploy shows at once.
+
 ## First deploy, in order
 
 1. Add the secrets above.
